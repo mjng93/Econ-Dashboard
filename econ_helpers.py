@@ -99,13 +99,37 @@ def pull_indeed_wages(url=INDEED_WAGES_URL):
                          'value': us['posted_wage_growth_yoy_3moavg'].values * 100})
 
 
+BIS_URL = 'https://stats.bis.org/api/v1/data/{flow}/{key}/all?startPeriod=1990-01&format=csv'
+BIS_AREAS = ['US', 'XM', 'GB', 'JP', 'CA', 'CN', 'MX']  # XM = euro area
+
+
+def pull_bis(areas=BIS_AREAS):
+    """Central bank policy rates (WS_CBPOL, end of month) and CPI inflation, % YoY (WS_LONG_CPI) from the
+    BIS data portal, one request each. FRED's OECD copies of these stopped updating for most countries."""
+    import io
+    frames = []
+    for flow, key, prefix in [('WS_CBPOL', 'M.' + '+'.join(areas), 'BIS_POLICY_'),
+                              ('WS_LONG_CPI', 'M.' + '+'.join(areas) + '.771', 'BIS_CPI_')]:  # 771 = YoY % change
+        r = requests.get(BIS_URL.format(flow=flow, key=key), timeout=120)
+        r.raise_for_status()
+        raw = pd.read_csv(io.StringIO(r.text), usecols=['REF_AREA', 'TIME_PERIOD', 'OBS_VALUE'])
+        frames.append(pd.DataFrame({'series_id': prefix + raw['REF_AREA'], 'date': pd.to_datetime(raw['TIME_PERIOD']),
+                                    'value': pd.to_numeric(raw['OBS_VALUE'], errors='coerce')}).dropna())
+    return pd.concat(frames, ignore_index=True)
+
+
 def add_derived(df):
     """Series computed from others (rows with source 'Derived' in the catalog):
     VU_RATIO = job openings / unemployed persons (both thousands), the labor-tightness measure used in
     Ball, Leigh & Mishra (2022) and Bernanke & Blanchard (2023)."""
     wide = df[df['series_id'].isin(['JTSJOL', 'UNEMPLOY'])].pivot_table(index='date', columns='series_id', values='value')
     vu = (wide['JTSJOL'] / wide['UNEMPLOY']).dropna()
-    return pd.DataFrame({'series_id': 'VU_RATIO', 'date': vu.index, 'value': vu.values})
+    out = [pd.DataFrame({'series_id': 'VU_RATIO', 'date': vu.index, 'value': vu.values})]
+    #euro and pound are quoted as dollars per unit; flip them so every currency reads "per dollar" (up = stronger dollar)
+    for sid, new in [('DEXUSEU', 'EUR_PER_USD'), ('DEXUSUK', 'GBP_PER_USD')]:
+        g = df[df['series_id'] == sid]
+        out.append(pd.DataFrame({'series_id': new, 'date': g['date'].values, 'value': 1 / g['value'].values}))
+    return pd.concat(out, ignore_index=True)
 
 
 # ---- Transforms --------------------------------------------------------------
@@ -285,3 +309,63 @@ def common_frequency(df):
 def wide_table(df):
     """Series side by side by date (blank where a series has no reading that date)."""
     return df.pivot_table(index='date', columns='label', values='value', aggfunc='mean').sort_index()
+
+
+# ---- Regional and global tables ------------------------------------------------------------------
+
+def latest(df, series_id, how='levels'):
+    """(date, value) of the latest reading of one series after a transform, or (None, nan)."""
+    s = transform(df[df['series_id'] == series_id], how).dropna(subset=['value'])
+    return (s['date'].iloc[-1], s['value'].iloc[-1]) if len(s) else (None, np.nan)
+
+
+def state_table(df):
+    """One row per state: unemployment rate, its change over a year (pp), payroll growth and home-price growth
+    (FHFA), each % YoY. Built from the {ST}UR, {ST}NA and {ST}STHPI series."""
+    info = df[df['category'] == 'Regional - State Unemployment'].drop_duplicates('series_id')
+    rows = []
+    for sid, label in zip(info['series_id'], info['label']):
+        st = sid[:-2]
+        u = transform(df[df['series_id'] == sid], 'levels').set_index('date')['value'].dropna()
+        if u.empty:
+            continue
+        rows.append({'code': st, 'State': label.split(': ')[1], 'Unemployment %': u.iloc[-1],
+                     'Unemp. chg. 1y (pp)': u.iloc[-1] - u.asof(u.index[-1] - pd.DateOffset(years=1)),
+                     'Job growth % YoY': latest(df, f'{st}NA', 'yoy')[1],
+                     'Home prices % YoY': latest(df, f'{st}STHPI', 'yoy')[1], 'As of': u.index[-1]})
+    return pd.DataFrame(rows)
+
+
+def metro_table(df):
+    """Zillow home values by metro: YoY and 3-month annualized growth, and the typical home value."""
+    z = df[df['category'] == 'Zillow Home Value Index']
+    rows = []
+    for sid, g in z.groupby('series_id'):
+        name = g['label'].iloc[0].replace('Home Values - ', '')
+        d, yoy = latest(g, sid, 'yoy')
+        rows.append({'Metro': name, 'YoY %': yoy, '3-mo ann. %': latest(g, sid, 'ann3m')[1],
+                     'Typical home $K': g.sort_values('date')['value'].iloc[-1] / 1e3, 'As of': d})
+    return pd.DataFrame(rows).sort_values('YoY %', ascending=False)
+
+
+def country_table(df, countries):
+    """Global snapshot: one row per economy, latest GDP growth, inflation, policy rate (and real policy rate),
+    10-year yield, unemployment, and year-to-date moves in its currency vs the dollar and its stock market.
+    countries: {name: {'gdp', 'cpi', 'policy', 'y10', 'unemp', 'fx', 'stocks'}} (series ids or None)."""
+    def ytd(sid, flip=False):
+        if not sid:
+            return np.nan
+        s = df[df['series_id'] == sid].set_index('date')['value'].sort_index().dropna()
+        if s.empty:
+            return np.nan
+        base = s.asof(pd.Timestamp(s.index[-1].year - 1, 12, 31))
+        return ((base / s.iloc[-1] if flip else s.iloc[-1] / base) - 1) * 100  # flip: per-dollar quotes -> currency's own move
+    rows = []
+    for name, c in countries.items():
+        get = lambda key, how='levels': latest(df, c[key], how)[1] if c.get(key) else np.nan
+        cpi, pol = get('cpi'), get('policy')
+        rows.append({'Economy': name, 'GDP % YoY': get('gdp', 'yoy'), 'Inflation %': cpi, 'Policy rate %': pol,
+                     'Real policy rate %': pol - cpi, '10y yield %': get('y10'), 'Unemployment %': get('unemp'),
+                     'Currency vs $ YTD %': 0.0 if c.get('fx') == 'USD' else ytd(c.get('fx'), flip=True),
+                     'Stocks YTD %': ytd(c.get('stocks'))})
+    return pd.DataFrame(rows).set_index('Economy')

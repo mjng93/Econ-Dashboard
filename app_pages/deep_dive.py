@@ -10,20 +10,25 @@ import streamlit as st
 import econ_helpers as eh
 import fed_watch as fw
 import page_helpers as ph
-from sections import DEEP_DIVE, MARKET_MOVES, MIX_GROUPS
+from sections import COUNTRIES, DEEP_DIVE, MARKET_MOVES, MIX_GROUPS, SECTION_ICONS
 
 st.title('🔎 Deep Dive')
 
 # --- controls -----------------------------------------------------------------------------------
-c1, c2 = st.columns([3, 2])
+#sections get the full width (11 of them); period and chart markers share the row below
+section = st.segmented_control('Section', list(DEEP_DIVE), default='Growth', label_visibility='collapsed',
+                               format_func=lambda s: f'{SECTION_ICONS.get(s, "")} {s}') or 'Growth'
+c1, c2 = st.columns([1, 1])
 with c1:
-    section = st.segmented_control('Section', list(DEEP_DIVE), default='Growth', label_visibility='collapsed') or 'Growth'
-with c2:
     span = st.segmented_control('Period', ['1Y', '2Y', '5Y', '10Y', 'Since 2000', 'Max'], default='5Y',
                                 label_visibility='collapsed') or '5Y'
 end = ph.load_data()['date'].max()
 start = {'1Y': end - pd.DateOffset(years=1), '2Y': end - pd.DateOffset(years=2), '5Y': end - pd.DateOffset(years=5),
          '10Y': end - pd.DateOffset(years=10), 'Since 2000': pd.Timestamp('2000-01-01'), 'Max': pd.Timestamp('1947-01-01')}[span]
+with c2:
+    EV = st.pills('Markers', ph.MARKERS, selection_mode='multi', default=['Major events'], label_visibility='collapsed',
+                  help='Dotted lines mark major events (hover the label for detail; the list is in events.csv). '
+                       'Triangles mark every Fed rate hike or cut.')
 st.caption('Grey bands are NBER recessions. Tables: the latest reading, the one before, a year earlier, and where the '
            'latest ranks vs the last 10 years. ' + ph.data_pulled() + '.')
 
@@ -123,9 +128,9 @@ def recession_risk():
     with left:
         long = show[['nyfed']].rename(columns={'nyfed': 'NY Fed recession probability'})
         long = long.reset_index().melt(id_vars='date', var_name='label', value_name='value').dropna()
-        fig = ph.line_chart(long, show.index.min(), show.index.max(), '% chance', height=360)
+        fig = ph.line_chart(long, show.index.min(), show.index.max(), '% chance', height=360, events=EV)
         fig.add_vline(x=today, line_dash='dot', line_color='#9c9c9c', annotation_text='today', annotation_position='top left')
-        fig.update_layout(margin=dict(t=30))
+        fig.update_layout(margin=dict(t=60 if EV else 30))
         st.plotly_chart(fig, width='stretch', theme='streamlit')
     with right:
         rows = {}
@@ -217,7 +222,8 @@ def stocks():
     picked = st.multiselect('Stocks', list(names.index), default=default, format_func=lambda s: names[s],
                             label_visibility='collapsed')
     if picked:
-        ph.panel('', None, [(s, 'index', names[s].split(' · ')[0]) for s in picked], '{:.1f}', start, end, 'Index (start = 100)', table='returns')
+        ph.panel('', None, [(s, 'index', names[s].split(' · ')[0]) for s in picked], '{:.1f}', start, end, 'Index (start = 100)',
+                 table='returns', events=EV)
 
 
 def market_moves():
@@ -368,17 +374,139 @@ def jobs_mix():
               'and leave out farm jobs; farms are in the GDP group).', since=1990)
 
 
+STATE_MEASURES = {'Unemployment %': ('Unemployment rate (%)', 'seq'), 'Unemp. chg. 1y (pp)': ('Change in unemployment over a year (pp)', 'div_bad'),
+                  'Job growth % YoY': ('Payroll job growth, % YoY', 'div'), 'Home prices % YoY': ('Home prices (FHFA), % YoY', 'div')}
+
+
+def state_map():
+    st.markdown('#### States at a glance')
+    st.caption('Pick a measure for the map; the table has all four for every state, sorted by the one picked. Unemployment '
+               'and jobs are monthly (BLS); home prices are quarterly (FHFA all-transactions index).')
+    t = eh.state_table(ph.load_data())
+    if t.empty:
+        st.caption('No state data yet: run `python refresh.py`.')
+        return
+    measure = st.segmented_control('Measure', list(STATE_MEASURES), default='Unemployment %', key='state_measure',
+                                   label_visibility='collapsed') or 'Unemployment %'
+    title, scale = STATE_MEASURES[measure]
+    left, right = st.columns([3, 2], vertical_alignment='center')
+    with left:
+        if scale == 'seq':
+            colors, mid = [[0, '#dbe9fb'], [1, '#0b4a8f']], None
+        else:  # diverging around zero: blue = good, orange = bad
+            good_up = scale == 'div'
+            colors, mid = [[0, '#e76624' if good_up else '#338ced'], [0.5, '#9c9c9c'], [1, '#338ced' if good_up else '#e76624']], 0
+        fig = px.choropleth(t, locations='code', locationmode='USA-states', scope='usa', color=measure, hover_name='State',
+                            color_continuous_scale=colors, color_continuous_midpoint=mid,
+                            hover_data={'code': False, measure: ':.1f'})
+        fig.update_layout(height=430, margin=dict(t=10, b=10, l=10, r=10), coloraxis_colorbar=dict(title=None, thickness=12),
+                          geo=dict(bgcolor='rgba(0,0,0,0)', lakecolor='rgba(0,0,0,0)', showlakes=False))
+        fig.update_traces(marker_line_color='#1a1a1a', marker_line_width=0.5)
+        st.plotly_chart(fig, width='stretch', theme='streamlit')
+        st.caption(f"{title}, {t['As of'].max():%B %Y}.")
+    with right:
+        show = t.set_index('State').drop(columns=['code', 'As of']).sort_values(measure, ascending=False).round(1)
+        short = {'Unemployment %': ('Unemp. %', '%.1f'), 'Unemp. chg. 1y (pp)': ('1y chg.', '%+.1f'),
+                 'Job growth % YoY': ('Jobs YoY', '%+.1f'), 'Home prices % YoY': ('Homes YoY', '%+.1f')}
+        st.dataframe(show, width='stretch', height=430,
+                     column_config={c: st.column_config.NumberColumn(n, format=f, help=c) for c, (n, f) in short.items()})
+
+
+def metro_homes():
+    st.markdown('#### Home prices by metro (Zillow)')
+    st.caption('Typical home value growth over the past year in the 35 largest metros (mid-tier homes, seasonally adjusted).')
+    t = eh.metro_table(ph.load_data())
+    if t.empty:
+        return
+    t = t[t['Metro'] != 'United States']
+    us = eh.latest(ph.load_data(), 'ZHVI_United_States', 'yoy')[1]
+    left, right = st.columns([3, 2], vertical_alignment='center')
+    with left:
+        bars = t.sort_values('YoY %')
+        fig = px.bar(bars, x='YoY %', y='Metro', orientation='h', text=bars['YoY %'].map(lambda v: f'{v:+.1f}%'))
+        fig.update_traces(marker_color=ph.sign_colors(bars['YoY %']), textposition='outside', cliponaxis=False,
+                          hovertemplate='%{y}: %{x:+.1f}%<extra></extra>')
+        fig.add_vline(x=us, line_dash='dot', line_color='#9c9c9c', annotation_text=f'U.S. {us:+.1f}%', annotation_position='top')
+        fig.update_layout(height=760, xaxis_title=f"Home values, % YoY ({t['As of'].max():%b %Y})", yaxis_title=None,
+                          margin=dict(t=30, b=10, l=10, r=50))
+        st.plotly_chart(fig, width='stretch', theme='streamlit')
+    with right:
+        show = t.set_index('Metro')[['YoY %', '3-mo ann. %', 'Typical home $K']].round(1)
+        st.dataframe(show, width='stretch', height=760,
+                     column_config={'YoY %': st.column_config.NumberColumn(format='%+.1f'),
+                                    '3-mo ann. %': st.column_config.NumberColumn(format='%+.1f'),
+                                    'Typical home $K': st.column_config.NumberColumn(format='$%.0fK')})
+
+
+def global_snapshot():
+    st.markdown('#### Global snapshot')
+    st.caption('Latest readings for each economy. Real policy rate = policy rate minus inflation (above zero = restrictive '
+               'by this simple measure). Currency: its move against the dollar this year (up = stronger than the dollar). '
+               'Blank = no current data on FRED or the BIS.')
+    t = eh.country_table(ph.load_data(), COUNTRIES)
+    signed = [c for c in t.columns if 'YTD' in c or 'GDP' in c or 'Real' in c]
+    show = pd.DataFrame({c: [('–' if pd.isna(v) else f'{v:+.1f}' if c in signed else f'{v:.1f}') for v in t[c]] for c in t.columns},
+                        index=t.index)  # text, so missing readings show as a dash
+    st.dataframe(show, width='stretch', height=ph.table_height(len(t)),
+                 column_config={c: st.column_config.TextColumn(c) for c in show.columns})
+    left, right = st.columns([3, 2], vertical_alignment='center')
+    with left:
+        long = t[['Inflation %', 'Policy rate %']].reset_index().melt(id_vars='Economy', var_name='Measure', value_name='Value')
+        fig = px.bar(long, x='Economy', y='Value', color='Measure', barmode='group', color_discrete_sequence=ph.PALETTE,
+                     text=long['Value'].map(lambda v: '' if pd.isna(v) else f'{v:.1f}'))
+        fig.update_traces(textposition='outside', cliponaxis=False)
+        fig.add_hline(y=2, line_dash='dot', line_color='#9c9c9c', annotation_text='2%', annotation_position='top left')
+        fig.update_layout(height=380, yaxis_title='%', xaxis_title=None, legend_title=None,
+                          legend=dict(orientation='h', yanchor='top', y=-0.12, x=0), margin=dict(t=20, b=10, l=10, r=10))
+        st.plotly_chart(fig, width='stretch', theme='streamlit')
+    with right:
+        real = t['Real policy rate %'].dropna().sort_values()
+        st.markdown('**Real policy rates** (policy rate minus inflation)')
+        for name, v in real.items():
+            st.markdown(f"{name}: **{v:+.1f} pp** {'· restrictive' if v > 0.5 else '· loose' if v < -0.5 else '· about neutral'}")
+        st.caption('A rough read of stance; it ignores where each neutral rate sits.')
+
+
 CUSTOM = {'recession_risk': recession_risk, 'inflation_nowcast': inflation_nowcast, 'fed_watch': fed_watch, 'yield_curve': yield_curve, 'sectors': sectors, 'stocks': stocks,
           'market_moves': market_moves, 'beveridge': beveridge, 'vu_phillips': vu_phillips, 'quits_wages': quits_wages,
-          'gdp_mix': gdp_mix, 'jobs_mix': jobs_mix}
+          'gdp_mix': gdp_mix, 'jobs_mix': jobs_mix, 'state_map': state_map, 'metro_homes': metro_homes,
+          'global_snapshot': global_snapshot}
+
+#series behind each custom panel, for its source line (stocks gets its own inside the panel)
+_info = ph.series_info()
+_cat = lambda c: list(_info.index[_info['category'] == c])
+CUSTOM_SERIES = {
+    'fed_watch': list(fw.SEP_SERIES), 'yield_curve': ['DGS1MO', 'DGS3MO', 'DGS6MO', 'DGS1', 'DGS2', 'DGS3', 'DGS5', 'DGS7', 'DGS10', 'DGS20', 'DGS30'],
+    'sectors': _cat('Markets - Sectors (ETFs)'), 'market_moves': [sid for sid, _ in MARKET_MOVES], 'recession_risk': ['T10Y3M', 'USREC'],
+    'inflation_nowcast': [], 'beveridge': ['UNRATE', 'JTSJOR'], 'vu_phillips': ['JTSJOL', 'UNEMPLOY', 'FRBATLWGT3MMAUMHWGO', 'PCEPILFE'],
+    'quits_wages': ['JTSQUR', 'FRBATLWGT3MMAUMHWGO'], 'gdp_mix': [i for g in MIX_GROUPS.values() for i in g[0]],
+    'jobs_mix': [i for g in MIX_GROUPS.values() for i in g[1]],
+    'state_map': _cat('Regional - State Unemployment') + _cat('Regional - State Payrolls') + _cat('Regional - State Home Prices'),
+    'metro_homes': ['ZHVI_United_States'], 'global_snapshot': [v for c in COUNTRIES.values() for v in c.values() if v and v != 'USD'],
+}
 
 # --- render the section --------------------------------------------------------------------------
-for item in DEEP_DIVE[section]:
+#jump links for long sections: a small anchor before each panel, and a line of links to them
+CUSTOM_TITLES = {'fed_watch': 'Fed watch', 'yield_curve': 'Yield curve', 'sectors': 'Sectors', 'stocks': 'Stocks',
+                 'recession_risk': 'Recession probability', 'inflation_nowcast': 'Inflation nowcast', 'market_moves': 'Market moves',
+                 'beveridge': 'Beveridge curve', 'vu_phillips': 'Phillips curve', 'quits_wages': 'Quits and wages',
+                 'gdp_mix': 'GDP by industry', 'jobs_mix': 'Jobs by sector', 'state_map': 'State map', 'metro_homes': 'Metro home prices',
+                 'global_snapshot': 'Global snapshot'}
+title_of = lambda item: (f"Revisions ({item.split(':')[1]})" if item.startswith('revisions:') else CUSTOM_TITLES.get(item, item)) \
+    if isinstance(item, str) else item[0]
+if len(DEEP_DIVE[section]) >= 5:
+    st.caption('Jump to: ' + ' · '.join(f'[{title_of(it)}](#panel-{i})' for i, it in enumerate(DEEP_DIVE[section])))
+
+for i, item in enumerate(DEEP_DIVE[section]):
+    st.markdown(f"<div id='panel-{i}'></div>", unsafe_allow_html=True)
     if isinstance(item, str) and item.startswith('revisions:'):
         revisions(item.split(':')[1])
+        ph.source_caption([item.split(':')[1]], panel='revisions')
     elif isinstance(item, str):
         CUSTOM[item]()
+        if item != 'stocks':
+            ph.source_caption(CUSTOM_SERIES.get(item, []), panel=item)
     else:
         title, caption, series, f, y_title, extra = item
-        ph.panel(title, caption, series, f, start, end, y_title, **extra)
+        ph.panel(title, caption, series, f, start, end, y_title, events=EV, **extra)
     st.divider()

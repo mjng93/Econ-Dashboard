@@ -12,6 +12,7 @@ import ai_summary as ai
 import fed_watch as fw
 import research as rs
 import revisions as rv
+import sources as src
 import nowcasts as nc
 import econ_helpers as eh
 
@@ -70,6 +71,64 @@ def recession_spans():
     return list(zip(starts, ends))
 
 
+EVENTS_FILE = eh.ROOT / 'events.csv'
+MARKERS = ['Major events', 'Fed rate changes']
+
+
+@st.cache_data
+def load_events():
+    """Major events (events.csv, edit to add more) and Fed rate changes (every move in the fed funds target's
+    upper bound, from the data, so it stays current)."""
+    ev = pd.read_csv(EVENTS_FILE, parse_dates=['date']).assign(kind='Major events')
+    fed = get('DFEDTARU').set_index('date')['value'].dropna()
+    chg = fed.diff()
+    moves = chg[chg.abs() > 0.001]
+    fedev = pd.DataFrame({'date': moves.index, 'short': ['▲' if c > 0 else '▼' for c in moves],
+                          'label': [f'Fed {"hike" if c > 0 else "cut"} {c:+.2f} pp to {fed[d] - 0.25:.2f}-{fed[d]:.2f}%'
+                                    for d, c in moves.items()], 'kind': 'Fed rate changes'})
+    return pd.concat([ev, fedev], ignore_index=True)
+
+
+def add_events(fig, start, end, which):
+    """Vertical markers for events inside the chart's dates: a dotted line and a short label for major events
+    (hover for detail), a small triangle at the top for each Fed rate change."""
+    if not which:
+        return
+    ev = load_events()
+    ev = ev[ev['kind'].isin(which) & ev['date'].between(start, end)]
+    for r in ev.itertuples():
+        major = r.kind == 'Major events'
+        if major:
+            fig.add_vline(x=r.date, line_width=1, line_dash='dot', line_color='#9c9c9c', opacity=0.8)
+        fig.add_annotation(x=r.date, y=1, yref='paper', yanchor='bottom', showarrow=False, text=r.short,
+                           hovertext=f'{r.date:%b %d, %Y}: {r.label}', textangle=-90 if major else 0,
+                           font=dict(size=10 if major else 11, color='#9c9c9c' if major else '#9887ef'))
+
+
+@st.cache_data
+def load_sources():
+    return src.load()
+
+
+def source_caption(series_ids, panel=None):
+    """The source line under a chart: publishers (linked) and research for analytical charts, with the
+    individual series folded into a small 'N series' toggle so the line stays short."""
+    parts = src.links(series_ids, series_info(), load_sources(), panel, as_parts=True)
+    if not parts:
+        return
+    a = lambda name, url: f'<a href="{url}" target="_blank">{name}</a>' if url else name
+    text = '📎 Source: ' + ', '.join(a(*x) for x in parts['agencies']) if parts['agencies'] else '📎'
+    if parts['papers']:
+        text += ' · Research: ' + '; '.join(a(*x) for x in parts['papers'])
+    if parts['series']:
+        # the whole source line is the toggle; clicking the arrow unfolds the per-series links underneath
+        n = len(parts['series']) + parts['more']
+        more = f" and {parts['more']} more" if parts['more'] else ''
+        text = (f"<details><summary style='cursor:pointer'>{text} · {n} series</summary>"
+                f"{', '.join(a(*x) for x in parts['series'])}{more}. {' '.join(parts['notes'])}</details>")
+    st.caption(text.replace('$', '&#36;'), unsafe_allow_html=True)
+
+
 def secrets():
     """Streamlit secrets as a dict ({} when running locally without a secrets file)."""
     try:
@@ -117,7 +176,7 @@ def reload_if_refreshed():
     stamp = tuple(f.stat().st_mtime if f.exists() else 0 for f in [eh.DATA_FILE, eh.RELEASES_FILE, ai.SUMMARY_FILE,
                                                                 rs.RESEARCH_FILE, rs.PICKS_FILE,
                                                                 fw.FED_FILE, fw.CALENDAR_FILE, rv.REVISIONS_FILE,
-                                                                nc.NOWCAST_FILE, nc.RECESSION_FILE])
+                                                                nc.NOWCAST_FILE, nc.RECESSION_FILE, src.SOURCES_FILE])
     seen = _seen_files()
     if seen['stamp'] not in (None, stamp):
         st.cache_data.clear()
@@ -268,7 +327,26 @@ def add_recessions(fig, start, end):
             fig.add_vrect(x0=max(s, start), x1=min(e, end), fillcolor='grey', opacity=0.15, line_width=0, layer='below')
 
 
-def line_chart(df, start, end, y_title='', kind='line', ref=None, height=360):
+def end_labels(fig, df, colors, f=None):
+    """Name and latest value at the right end of each line (instead of a legend), nudged apart so they don't
+    overlap. Text stays in the text colour; a dot in the series colour carries identity."""
+    last = df.dropna(subset=['value']).sort_values('date').groupby('label').tail(1).set_index('label')
+    if last.empty:
+        return
+    lo, hi = df['value'].min(), df['value'].max()
+    gap = (hi - lo) * 0.075 or 1
+    placed = {}
+    for lab, y in last['value'].sort_values().items():  # bottom to top, each at least `gap` above the one below
+        placed[lab] = max(y, max(placed.values()) + gap) if placed else y
+    for lab, y in placed.items():
+        v = last.at[lab, 'value']
+        val = fmt(v, f) if f else f'{v:,.2f}'
+        fig.add_annotation(x=last.at[lab, 'date'], y=y, text=f"<span style='color:{colors[lab]}'>●</span> {lab} {val}",
+                           showarrow=False, xanchor='left', xshift=6, font=dict(size=11), align='left')
+    fig.update_layout(showlegend=False, margin=dict(r=170))
+
+
+def line_chart(df, start, end, y_title='', kind='line', ref=None, height=360, events=None, f=None):
     """Plotly chart of a long frame (date / value / label) with recession shading, a zero line when the
     data crosses zero, and optional reference lines, e.g. ref={'2% target': 2}.
     kind: 'line', 'bar', 'bar_first' (first series as bars, the rest as lines, e.g. GDP + nowcast), or
@@ -306,6 +384,11 @@ def line_chart(df, start, end, y_title='', kind='line', ref=None, height=360):
                       legend=dict(orientation='h', yanchor='top', y=-0.1, xanchor='left', x=0),
                       hovermode='x unified', margin=dict(t=10, b=10, l=10, r=10))
     fig.update_xaxes(range=[start, end])
+    if kind == 'line' and 1 < len(labels) <= 4:
+        end_labels(fig, df, colors, f)
+    if events:
+        add_events(fig, start, end, events)
+        fig.update_layout(margin=dict(t=60))  # room for the labels above the plot
     return fig
 
 
@@ -374,7 +457,7 @@ def returns_table(series, height=None):
     st.caption(f"Price change to the close of {t['As of'].max():%b %d}: 1 day, 1 week, 1 month, 3 months, year to date, 1 year.")
 
 
-def panel(title, caption, series, f, start, end, y_title='', kind='line', ref=None, table='headline'):
+def panel(title, caption, series, f, start, end, y_title='', kind='line', ref=None, table='headline', events=None):
     """One deep-dive row: chart on the left (2/3), headline numbers on the right (1/3).
     series: list of (series_id, transform, short name). table='returns' shows market returns over
     1 day to 1 year instead of latest / prior / year ago (for prices, where the level says little)."""
@@ -385,14 +468,15 @@ def panel(title, caption, series, f, start, end, y_title='', kind='line', ref=No
     left, right = st.columns([3, 2], vertical_alignment='center')
     df = pd.concat([get_window(sid, how, start, end).assign(label=name) for sid, how, name in series])
     with left:
-        st.plotly_chart(line_chart(df, start, end, y_title, kind, ref), width='stretch', theme='streamlit')
+        st.plotly_chart(line_chart(df, start, end, y_title, kind, ref, events=events, f=f), width='stretch', theme='streamlit')
     with right:
         if table == 'returns':
             returns_table(series)
-            return
-        st.dataframe(headline_frame(series, f, start, end), hide_index=True, width='stretch',
-                     column_config={'Series': st.column_config.TextColumn(width='medium'),
-                                    **{c: st.column_config.TextColumn(width='small') for c in ['Latest', 'Prior', 'Year Ago', 'As of']},
-                                    '10y Pctile': st.column_config.ProgressColumn(
-                                        '10y %ile', min_value=0, max_value=100, format='%.0f',
-                                        help='Where the latest reading ranks vs the last 10 years (100 = highest)')})
+        else:
+            st.dataframe(headline_frame(series, f, start, end), hide_index=True, width='stretch',
+                         column_config={'Series': st.column_config.TextColumn(width='medium'),
+                                        **{c: st.column_config.TextColumn(width='small') for c in ['Latest', 'Prior', 'Year Ago', 'As of']},
+                                        '10y Pctile': st.column_config.ProgressColumn(
+                                            '10y %ile', min_value=0, max_value=100, format='%.0f', color='#8a8f98',
+                                            help='Where the latest reading ranks vs the last 10 years (100 = highest)')})
+    source_caption([sid for sid, *_ in series])

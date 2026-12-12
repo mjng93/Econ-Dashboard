@@ -22,6 +22,7 @@ from datetime import date, datetime
 import pandas as pd
 
 import ai_summary as ai
+import sources as src
 import cloud
 import brief_email as brief
 import econ_helpers as eh
@@ -101,10 +102,11 @@ def pull_all():
 
     #Indeed posted wages (GitHub file) and series computed from the pulls above (V/U ratio)
     extra = []
-    try:
-        extra.append(eh.pull_indeed_wages())
-    except Exception as e:
-        failed.append(f'INDEED_WAGES_US: {str(e)[:80]}')
+    for name, pull in [('INDEED_WAGES_US', eh.pull_indeed_wages), ('BIS', eh.pull_bis)]:
+        try:
+            extra.append(pull())
+        except Exception as e:
+            failed.append(f'{name}: {str(e)[:80]}')
     extra.append(eh.add_derived(df_fred))
     df_extra = pd.concat(extra).merge(catalog, on='series_id')
 
@@ -140,7 +142,9 @@ def save_data(df):
 def build_releases(df_fred):
     """FRED's 'last updated' date per (non-daily) series = its release day. One request per series."""
     key = eh.fred_key()
-    releases = (df_fred[df_fred.frequency != 'D'].groupby(['series_id', 'label', 'category', 'frequency'])
+    #state series share their national release dates, so they're left out (saves ~150 requests)
+    national = df_fred[(df_fred.frequency != 'D') & ~df_fred.category.str.startswith('Regional')]
+    releases = (national.groupby(['series_id', 'label', 'category', 'frequency'])
                 .agg(latest_date=('date', 'max')).reset_index())
     released = []
     for sid in releases['series_id']:
@@ -199,6 +203,10 @@ def main():
             if not args.dry_run:
                 save_data(df_all)
                 build_releases(df_fred)
+                try:
+                    src.update(log=log)  # who publishes each series, for the chart source lines
+                except Exception as e:
+                    log(f'sources: lookup failed ({e}); keeping the saved list')
             steps['pull'] = 'ok'
         except Exception as e:
             traceback.print_exc()
@@ -288,11 +296,16 @@ def main():
 
 
 def notify(title, message):
-    """A macOS notification (like the NBA job's); does nothing elsewhere."""
-    import shutil, subprocess
+    """A macOS notification (like the NBA job's), plus an email if the morning email is set up."""
+    import html, shutil, subprocess
     if shutil.which('osascript'):
-        message = message.replace('"', "'")
-        subprocess.run(['osascript', '-e', f'display notification "{message}" with title "{title}"'], check=False)
+        subprocess.run(['osascript', '-e', f'display notification "{message.replace(chr(34), chr(39))}" with title "{title}"'], check=False)
+    cfg = brief.config()
+    if cfg and cfg.get('app_password'):
+        try:
+            brief.send(f'⚠️ {title}', f'<p>{html.escape(message)}</p><p>The job tries again in 30 minutes (up to 3 tries a day).</p>', cfg)
+        except Exception as e:
+            log(f'failure email not sent: {e}')
 
 
 if __name__ == '__main__':

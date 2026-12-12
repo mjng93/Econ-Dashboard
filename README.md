@@ -115,7 +115,8 @@ app's Settings > Secrets (`ECON_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACC
 | `refresh.py` | The daily refresh: pull, checks, release dates, AI summaries |
 | `ai_summary.py` | Fact sheet + Claude call for the summaries |
 | `research.py`, `fed_watch.py`, `revisions.py`, `nowcasts.py` | Research feed; FOMC + release calendar; ALFRED revisions; published nowcasts |
-| `brief_email.py`, `cloud.py` | Morning email; S3 upload / download for the hosted app |
+| `brief_email.py`, `cloud.py` | Morning email (and failure alerts); S3 upload / download for the hosted app |
+| `sources.py`, `events.csv` | Chart source lines and citations; event markers |
 | `scheduler/` | The launchd job that runs `refresh.py` each weekday morning |
 | `page_helpers.py` | Shared page pieces: cached data, KPI tiles, chart + table panels, recession shading, colour palette |
 | `econ_helpers.py` | Data pulls, the 10 transforms, summary / headline / correlation tables (shared by pages and notebooks) |
@@ -145,6 +146,13 @@ Labor and structure data (Dec 2026): JOLTS rates (openings, hires, quits, layoff
 unemployed), Indeed job postings (FRED) and posted wages (Hiring Lab's public GitHub file), Atlanta Fed wage tracker
 (overall, job switchers, stayers), GDP contributions by component, BEA GDP shares by industry and BLS payrolls by
 sector (Deep Dive > Economy Mix). Chart rule: changes over a quarter or less are bars, YoY and levels are lines.
+
+Regional and global (Dec 2026): state unemployment, payrolls and FHFA home prices for all 50 states + DC (map), Zillow
+metros; GDP, inflation and policy rates (BIS data portal), 10-year yields, unemployment, stock markets and currencies for
+the euro area, UK, Japan, Canada, China and Mexico. Every chart has a source line with links: the publishing agency
+comes from FRED's release records (`sources.py`, saved in `data/sources.json`), plus the research behind the analytical
+charts. Chart markers: major events from [`events.csv`](events.csv) (add a row to add one) and every Fed rate change
+(from the fed funds target, so always current).
 
 Source limits worth knowing: FRED shares only ~3 years of ICE BofA spreads, 10 years of the S&P 500 / Dow (the app uses
 Yahoo for full S&P history) and 12 months of NAR existing-home sales.

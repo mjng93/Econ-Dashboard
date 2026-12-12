@@ -9,9 +9,10 @@ import page_helpers as ph
 from sections import HOME_TILES
 
 st.title('📈 Economy at a Glance')
+st.markdown(f":blue-badge[{ph.data_pulled()}] :gray-badge[Updated each weekday morning]")
 st.caption('The latest reading of the numbers that matter most, each with its trend. Hover a tile for the full '
            'series name and where it ranks vs the last 10 years; green/red shows whether the move is good or bad. '
-           'Go to **Deep Dive** for charts, or **Explorer** to build your own. ' + ph.data_pulled() + '.')
+           'Go to **Deep Dive** for charts, or **Explorer** to build your own.')
 
 # --- AI summary of where things stand (written each morning by refresh.py) -------------------------
 summary = ph.load_summary()
@@ -47,5 +48,6 @@ if coming:
 
 # --- tiles --------------------------------------------------------------------------------------
 for section, tiles in HOME_TILES.items():
-    st.subheader(section)
-    ph.tile_row(tiles)
+    with st.container(border=True):
+        st.markdown(f'#### {section}')
+        ph.tile_row(tiles)

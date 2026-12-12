@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 
 import econ_helpers as eh
-from sections import DEEP_DIVE, MARKET_MOVES, MIX_GROUPS
+from sections import COUNTRIES, DEEP_DIVE, MARKET_MOVES, MIX_GROUPS
 
 SUMMARY_FILE = eh.DATA_DIR / 'summaries.json'
 MODEL = 'claude-opus-5-5'
@@ -125,6 +125,43 @@ def mix_lines(df, which):
         f'  {name}: {r["Share now %"]:.1f}% ({r["Chg. 10 yrs (pp)"]:+.1f} / {r["Chg. 20 yrs (pp)"]:+.1f})' for name, r in t.iterrows()]
 
 
+def state_lines(df):
+    """Highest and lowest states on unemployment, job growth and home prices."""
+    t = eh.state_table(df)
+    if t.empty:
+        return []
+    out = [f"- States, {t['As of'].max():%b %Y} (FHFA home prices are quarterly):"]
+    for col in ['Unemployment %', 'Unemp. chg. 1y (pp)', 'Job growth % YoY', 'Home prices % YoY']:
+        r = t.dropna(subset=[col]).sort_values(col)
+        fmt = lambda x: ', '.join(f'{a} {v:+.1f}' if 'chg' in col or 'YoY' in col else f'{a} {v:.1f}' for a, v in zip(x['State'], x[col]))
+        out.append(f'  {col}: highest {fmt(r.tail(5).iloc[::-1])}; lowest {fmt(r.head(5))}; median {r[col].median():.1f}')
+    return out
+
+
+def metro_lines(df):
+    """Zillow metro home values: the fastest and slowest growing metros, and the U.S."""
+    t = eh.metro_table(df)
+    if t.empty:
+        return []
+    m = t[t['Metro'] != 'United States']
+    fmt = lambda x: ', '.join(f'{a} {v:+.1f}%' for a, v in zip(x['Metro'], x['YoY %']))
+    us = t.loc[t['Metro'] == 'United States', 'YoY %']
+    return [f"- Zillow home values, % YoY, {t['As of'].max():%b %Y}: U.S. {us.iloc[0]:+.1f}%" if len(us) else '- Zillow home values, % YoY:',
+            f'  Fastest: {fmt(m.head(5))}', f'  Slowest: {fmt(m.tail(5).iloc[::-1])}']
+
+
+def global_lines(df):
+    """One line per economy from the global snapshot."""
+    t = eh.country_table(df, COUNTRIES)
+    out = ['- Latest readings (blank = not available): GDP % YoY | inflation % | policy rate % | real policy rate | '
+           '10y yield % | unemployment % | currency vs $ YTD % | stocks YTD %']
+    f = lambda v, sign=False: '-' if pd.isna(v) else (f'{v:+.1f}' if sign else f'{v:.1f}')
+    for name, r in t.iterrows():
+        out.append(f"  {name.split(' ', 1)[-1]}: {f(r['GDP % YoY'], True)} | {f(r['Inflation %'])} | {f(r['Policy rate %'])} | {f(r['Real policy rate %'], True)} | "
+                   f"{f(r['10y yield %'])} | {f(r['Unemployment %'])} | {f(r['Currency vs $ YTD %'], True)} | {f(r['Stocks YTD %'], True)}")
+    return out
+
+
 def revision_lines(series_id, n=6):
     """The last n periods as first printed and now, from the ALFRED revisions table."""
     import revisions as rv
@@ -200,7 +237,10 @@ def fact_sheet(df, releases=None, today=None):
               'quits_wages': lambda: scatter_lines(df, ('JTSQUR', 'levels'), ('FRBATLWGT3MMAUMHWGO', 'levels'),
                                                    'Quits rate %', 'Atlanta Fed wage growth %'),
               'gdp_mix': lambda: mix_lines(df, 0),
-              'jobs_mix': lambda: mix_lines(df, 1)}
+              'jobs_mix': lambda: mix_lines(df, 1),
+              'state_map': lambda: state_lines(df),
+              'metro_homes': lambda: metro_lines(df),
+              'global_snapshot': lambda: global_lines(df)}
     for section, panels in DEEP_DIVE.items():
         out += ['', f'## {section}']
         for panel in panels:

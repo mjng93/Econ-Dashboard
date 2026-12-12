@@ -3,3 +3,11 @@
 [client]
 # hide developer menu items (rerun, clear cache, deploy) from visitors; settings and theme switch stay
 toolbarMode = "viewer"
+
+# accent colour only (buttons, selected tabs, links), set per mode so the viewer's light/dark choice still works;
+# blue to match the charts instead of Streamlit's default red
+[theme.light]
+primaryColor = "#1f6fd1"
+
+[theme.dark]
+primaryColor = "#338ced"

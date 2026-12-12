@@ -1,0 +1,1878 @@
+{
+ "series": {
+  "UNRATE": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "CUSR0000SEHA": {
+   "release": "Consumer Price Index",
+   "release_id": 10
+  },
+  "ANXAVS": {
+   "release": "Manufacturer's Shipments, Inventories, and Orders (M3) Survey",
+   "release_id": 95
+  },
+  "CUSR0000SAH1": {
+   "release": "Consumer Price Index",
+   "release_id": 10
+  },
+  "PAYEMS": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "DRCCLACBS": {
+   "release": "Charge-Off and Delinquency Rates on Loans and Leases at Commercial Banks",
+   "release_id": 231
+  },
+  "DGORDER": {
+   "release": "Manufacturer's Shipments, Inventories, and Orders (M3) Survey",
+   "release_id": 95
+  },
+  "IC4WSA": {
+   "release": "Unemployment Insurance Weekly Claims Report",
+   "release_id": 180
+  },
+  "OPHNFB": {
+   "release": "Productivity and Costs",
+   "release_id": 47
+  },
+  "GPDIC1": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "ECOMPCTSA": {
+   "release": "Quarterly Retail E-Commerce Sales",
+   "release_id": 179
+  },
+  "MORTGAGE15US": {
+   "release": "Primary Mortgage Market Survey",
+   "release_id": 190
+  },
+  "RRSFS": {
+   "release": "Selected Real Retail Sales Series",
+   "release_id": 92
+  },
+  "PCEPI": {
+   "release": "Personal Income and Outlays",
+   "release_id": 54
+  },
+  "DRSFRMACBS": {
+   "release": "Charge-Off and Delinquency Rates on Loans and Leases at Commercial Banks",
+   "release_id": 231
+  },
+  "PSAVERT": {
+   "release": "Personal Income and Outlays",
+   "release_id": 54
+  },
+  "EXHOSLUSM495S": {
+   "release": "Existing Home Sales",
+   "release_id": 291
+  },
+  "GCEC1": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "ECIALLCIV": {
+   "release": "Employment Cost Index",
+   "release_id": 11
+  },
+  "DSPIC96": {
+   "release": "Personal Income and Outlays",
+   "release_id": 54
+  },
+  "PNFIC1": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "LNS11300060": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "RSXFS": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "WALCL": {
+   "release": "H.4.1 Factors Affecting Reserve Balances",
+   "release_id": 20
+  },
+  "ACTLISCOUUS": {
+   "release": "Housing Inventory Core Metrics",
+   "release_id": 462
+  },
+  "M2SL": {
+   "release": "H.6 Money Stock Measures",
+   "release_id": 21
+  },
+  "HOUST": {
+   "release": "New Residential Construction",
+   "release_id": 27
+  },
+  "PCEDGC96": {
+   "release": "Personal Income and Outlays",
+   "release_id": 54
+  },
+  "STLFSI4": {
+   "release": "St. Louis Fed Financial Stress Index",
+   "release_id": 187
+  },
+  "CPIAUCSL": {
+   "release": "Consumer Price Index",
+   "release_id": 10
+  },
+  "MORTGAGE30US": {
+   "release": "Primary Mortgage Market Survey",
+   "release_id": 190
+  },
+  "ICSA": {
+   "release": "Unemployment Insurance Weekly Claims Report",
+   "release_id": 180
+  },
+  "CIVPART": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "PCEPILFE": {
+   "release": "Personal Income and Outlays",
+   "release_id": 54
+  },
+  "WHLSLRIRSA": {
+   "release": "Manufacturing and Trade Inventories and Sales",
+   "release_id": 25
+  },
+  "CSUSHPISA": {
+   "release": "S&P Cotality Case-Shiller Home Price Indices",
+   "release_id": 199
+  },
+  "LNS12300060": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "UMCSENT": {
+   "release": "Surveys of Consumers",
+   "release_id": 91
+  },
+  "CUSR0000SASL2RS": {
+   "release": "Consumer Price Index",
+   "release_id": 10
+  },
+  "WEI": {
+   "release": "Weekly Economic Index (Lewis-Mertens-Stock)",
+   "release_id": 465
+  },
+  "CES0500000003": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "HSN1F": {
+   "release": "New Residential Sales",
+   "release_id": 97
+  },
+  "CP": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "JTSJOL": {
+   "release": "Job Openings and Labor Turnover Survey",
+   "release_id": 192
+  },
+  "W875RX1": {
+   "release": "Personal Income and Outlays",
+   "release_id": 54
+  },
+  "GDPNOW": {
+   "release": "GDPNow",
+   "release_id": 386
+  },
+  "PPIFIS": {
+   "release": "Producer Price Index",
+   "release_id": 46
+  },
+  "INDPRO": {
+   "release": "G.17 Industrial Production and Capacity Utilization",
+   "release_id": 13
+  },
+  "JTSQUR": {
+   "release": "Job Openings and Labor Turnover Survey",
+   "release_id": 192
+  },
+  "PCENDC96": {
+   "release": "Personal Income and Outlays",
+   "release_id": 54
+  },
+  "RSNSR": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "CPILFESL": {
+   "release": "Consumer Price Index",
+   "release_id": 10
+  },
+  "PCESC96": {
+   "release": "Personal Income and Outlays",
+   "release_id": 54
+  },
+  "A191RL1Q225SBEA": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "GDPC1": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "SAHMREALTIME": {
+   "release": "Sahm Rule Recession Indicator",
+   "release_id": 456
+  },
+  "MICH": {
+   "release": "Surveys of Consumers",
+   "release_id": 91
+  },
+  "RSFSDP": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "PERMIT": {
+   "release": "New Residential Construction",
+   "release_id": 27
+  },
+  "U6RATE": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "NEWORDER": {
+   "release": "Manufacturer's Shipments, Inventories, and Orders (M3) Survey",
+   "release_id": 95
+  },
+  "DRCLACBS": {
+   "release": "Charge-Off and Delinquency Rates on Loans and Leases at Commercial Banks",
+   "release_id": 231
+  },
+  "MSACSR": {
+   "release": "New Residential Sales",
+   "release_id": 97
+  },
+  "PCEC96": {
+   "release": "Personal Income and Outlays",
+   "release_id": 54
+  },
+  "NFCI": {
+   "release": "Chicago Fed National Financial Conditions Index",
+   "release_id": 221
+  },
+  "COMPUTSA": {
+   "release": "New Residential Construction",
+   "release_id": 27
+  },
+  "A939RX0Q048SBEA": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "PCEC": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "NETEXC": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "A825RX1Q020SBEA": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "OPHMFG": {
+   "release": "Productivity and Costs",
+   "release_id": 47
+  },
+  "OPHPBS": {
+   "release": "Productivity and Costs",
+   "release_id": 47
+  },
+  "ECOMSA": {
+   "release": "Quarterly Retail E-Commerce Sales",
+   "release_id": 179
+  },
+  "TDSP": {
+   "release": "Household Debt Service Ratios",
+   "release_id": 89
+  },
+  "AHETPI": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "CCSA": {
+   "release": "Unemployment Insurance Weekly Claims Report",
+   "release_id": 180
+  },
+  "AMDMVS": {
+   "release": "Manufacturer's Shipments, Inventories, and Orders (M3) Survey",
+   "release_id": 95
+  },
+  "ALTSALES": {
+   "release": "Supplemental Estimates, Motor Vehicles",
+   "release_id": 93
+  },
+  "RSAOMV": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "MRTSSM4413USS": {
+   "release": "Monthly Retail Trade and Food Services",
+   "release_id": 436
+  },
+  "RSFHFS": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "RSEAS": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "RSBMGESD": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "RSDBS": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "RSGCS": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "MRTSSM4453USS": {
+   "release": "Monthly Retail Trade and Food Services",
+   "release_id": 436
+  },
+  "RSHPCS": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "RSGASS": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "RSCCAS": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "MRTSSM4481USS": {
+   "release": "Monthly Retail Trade and Food Services",
+   "release_id": 436
+  },
+  "MRTSSM44812USS": {
+   "release": "Monthly Retail Trade and Food Services",
+   "release_id": 436
+  },
+  "MRTSSM44814USN": {
+   "release": "Monthly Retail Trade and Food Services",
+   "release_id": 436
+  },
+  "MRTSSM4482USS": {
+   "release": "Monthly Retail Trade and Food Services",
+   "release_id": 436
+  },
+  "RSSGHBMS": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "SM4522USS": {
+   "release": "Monthly Retail Trade and Food Services",
+   "release_id": 436
+  },
+  "RSGMS": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "RSMSR": {
+   "release": "Advance Monthly Sales for Retail and Food Services",
+   "release_id": 9
+  },
+  "DRBLACBS": {
+   "release": "Charge-Off and Delinquency Rates on Loans and Leases at Commercial Banks",
+   "release_id": 231
+  },
+  "RPI": {
+   "release": "Personal Income and Outlays",
+   "release_id": 54
+  },
+  "TASACBW027SBOG": {
+   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
+   "release_id": 22
+  },
+  "OSEACBW027SBOG": {
+   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
+   "release_id": 22
+  },
+  "TOTCI": {
+   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
+   "release_id": 22
+  },
+  "RELACBW027SBOG": {
+   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
+   "release_id": 22
+  },
+  "CLSACBW027SBOG": {
+   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
+   "release_id": 22
+  },
+  "AOLACBW027SBOG": {
+   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
+   "release_id": 22
+  },
+  "CASACBW027SBOG": {
+   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
+   "release_id": 22
+  },
+  "H8B3092NCBA": {
+   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
+   "release_id": 22
+  },
+  "LCBACBW027SBOG": {
+   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
+   "release_id": 22
+  },
+  "H8B3053NCBA": {
+   "release": "H.8 Assets and Liabilities of Commercial Banks in the United States",
+   "release_id": 22
+  },
+  "RRVRUSQ156N": {
+   "release": "Housing Vacancies and Homeownership",
+   "release_id": 296
+  },
+  "RHVRUSQ156N": {
+   "release": "Housing Vacancies and Homeownership",
+   "release_id": 296
+  },
+  "RSAHORUSQ156S": {
+   "release": "Housing Vacancies and Homeownership",
+   "release_id": 296
+  },
+  "PRRESCONS": {
+   "release": "Construction Spending",
+   "release_id": 229
+  },
+  "PNRESCONS": {
+   "release": "Construction Spending",
+   "release_id": 229
+  },
+  "TLPRVCONS": {
+   "release": "Construction Spending",
+   "release_id": 229
+  },
+  "TLRESCONS": {
+   "release": "Construction Spending",
+   "release_id": 229
+  },
+  "TLNRESCONS": {
+   "release": "Construction Spending",
+   "release_id": 229
+  },
+  "TTLCONS": {
+   "release": "Construction Spending",
+   "release_id": 229
+  },
+  "USREC": {
+   "release": "Recession Indicators Series",
+   "release_id": 242
+  },
+  "T5YIFR": {
+   "release": "Interest Rate Spreads",
+   "release_id": 304
+  },
+  "T10YIE": {
+   "release": "Interest Rate Spreads",
+   "release_id": 304
+  },
+  "TOTALSL": {
+   "release": "G.19 Consumer Credit",
+   "release_id": 14
+  },
+  "DFEDTARU": {
+   "release": "FOMC Press Release",
+   "release_id": 101
+  },
+  "DFF": {
+   "release": "H.15 Selected Interest Rates",
+   "release_id": 18
+  },
+  "SOFR": {
+   "release": "Secured Overnight Financing Rate Data",
+   "release_id": 445
+  },
+  "DGS1MO": {
+   "release": "H.15 Selected Interest Rates",
+   "release_id": 18
+  },
+  "DGS3MO": {
+   "release": "H.15 Selected Interest Rates",
+   "release_id": 18
+  },
+  "DGS6MO": {
+   "release": "H.15 Selected Interest Rates",
+   "release_id": 18
+  },
+  "DGS1": {
+   "release": "H.15 Selected Interest Rates",
+   "release_id": 18
+  },
+  "DGS2": {
+   "release": "H.15 Selected Interest Rates",
+   "release_id": 18
+  },
+  "DGS3": {
+   "release": "H.15 Selected Interest Rates",
+   "release_id": 18
+  },
+  "DGS5": {
+   "release": "H.15 Selected Interest Rates",
+   "release_id": 18
+  },
+  "DGS7": {
+   "release": "H.15 Selected Interest Rates",
+   "release_id": 18
+  },
+  "DGS10": {
+   "release": "H.15 Selected Interest Rates",
+   "release_id": 18
+  },
+  "DGS20": {
+   "release": "H.15 Selected Interest Rates",
+   "release_id": 18
+  },
+  "DGS30": {
+   "release": "H.15 Selected Interest Rates",
+   "release_id": 18
+  },
+  "T10Y2Y": {
+   "release": "Interest Rate Spreads",
+   "release_id": 304
+  },
+  "T10Y3M": {
+   "release": "Interest Rate Spreads",
+   "release_id": 304
+  },
+  "DFII10": {
+   "release": "H.15 Selected Interest Rates",
+   "release_id": 18
+  },
+  "THREEFYTP10": {
+   "release": "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates",
+   "release_id": 354
+  },
+  "DAAA": {
+   "release": "Moody's Daily Corporate Bond Yield Averages",
+   "release_id": 427
+  },
+  "DBAA": {
+   "release": "Moody's Daily Corporate Bond Yield Averages",
+   "release_id": 427
+  },
+  "BAMLC0A0CM": {
+   "release": "ICE BofA Indices",
+   "release_id": 209
+  },
+  "BAMLC0A4CBBB": {
+   "release": "ICE BofA Indices",
+   "release_id": 209
+  },
+  "BAMLH0A0HYM2": {
+   "release": "ICE BofA Indices",
+   "release_id": 209
+  },
+  "BAMLC0A1CAAAEY": {
+   "release": "ICE BofA Indices",
+   "release_id": 209
+  },
+  "BAMLC0A4CBBBEY": {
+   "release": "ICE BofA Indices",
+   "release_id": 209
+  },
+  "BAMLH0A0HYM2EY": {
+   "release": "ICE BofA Indices",
+   "release_id": 209
+  },
+  "NASDAQ100": {
+   "release": "Nasdaq Daily Index Data",
+   "release_id": 328
+  },
+  "NASDAQCOM": {
+   "release": "Nasdaq Daily Index Data",
+   "release_id": 328
+  },
+  "VIXCLS": {
+   "release": "CBOE Market Statistics",
+   "release_id": 200
+  },
+  "DTWEXBGS": {
+   "release": "H.10 Foreign Exchange Rates",
+   "release_id": 17
+  },
+  "DCOILWTICO": {
+   "release": "Spot Prices",
+   "release_id": 212
+  },
+  "CBBTCUSD": {
+   "release": "Coinbase Cryptocurrencies",
+   "release_id": 441
+  },
+  "OBMMIJUMBO30YF": {
+   "release": "Optimal Blue Mortgage Market Indices",
+   "release_id": 473
+  },
+  "OBMMIC30YF": {
+   "release": "Optimal Blue Mortgage Market Indices",
+   "release_id": 473
+  },
+  "OBMMIFHA30YF": {
+   "release": "Optimal Blue Mortgage Market Indices",
+   "release_id": 473
+  },
+  "JTSJOR": {
+   "release": "Job Openings and Labor Turnover Survey",
+   "release_id": 192
+  },
+  "JTSHIR": {
+   "release": "Job Openings and Labor Turnover Survey",
+   "release_id": 192
+  },
+  "JTSLDR": {
+   "release": "Job Openings and Labor Turnover Survey",
+   "release_id": 192
+  },
+  "JTSHIL": {
+   "release": "Job Openings and Labor Turnover Survey",
+   "release_id": 192
+  },
+  "JTSQUL": {
+   "release": "Job Openings and Labor Turnover Survey",
+   "release_id": 192
+  },
+  "JTSLDL": {
+   "release": "Job Openings and Labor Turnover Survey",
+   "release_id": 192
+  },
+  "UNEMPLOY": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "IHLIDXUS": {
+   "release": "Job Postings on Indeed",
+   "release_id": 476
+  },
+  "IHLIDXNEWUS": {
+   "release": "Job Postings on Indeed",
+   "release_id": 476
+  },
+  "IHLIDXUSTPSOFTDEVE": {
+   "release": "Job Postings on Indeed",
+   "release_id": 476
+  },
+  "FRBATLWGT3MMAUMHWGO": {
+   "release": "Wage Growth Tracker",
+   "release_id": 637
+  },
+  "FRBATLWGT3MMAUMHWGJMJSW": {
+   "release": "Wage Growth Tracker",
+   "release_id": 637
+  },
+  "FRBATLWGT3MMAUMHWGJMJST": {
+   "release": "Wage Growth Tracker",
+   "release_id": 637
+  },
+  "PRS85006092": {
+   "release": "Productivity and Costs",
+   "release_id": 47
+  },
+  "DPCERY2Q224SBEA": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "A008RY2Q224SBEA": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "A011RY2Q224SBEA": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "A014RY2Q224SBEA": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "A019RY2Q224SBEA": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "A822RY2Q224SBEA": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "VAPGDPAFH": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "VAPGDPM": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "VAPGDPU": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "VAPGDPC": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "VAPGDPMA": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "VAPGDPW": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "VAPGDPR": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "VAPGDPT": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "VAPGDPI": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "VAPGDPFIRL": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "VAPGDPPBS": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "VAPGDPESHS": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "VAPGDPAERAF": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "VAPGDPOSEG": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "VAPGDPG": {
+   "release": "Gross Domestic Product by Industry",
+   "release_id": 331
+  },
+  "MANEMP": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "USCONS": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "USMINE": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "USTPU": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "USINFO": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "USFIRE": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "USPBS": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "USEHS": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "USLAH": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "USSERV": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "USGOVT": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "ALUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "ALNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "ALSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "AKUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "AKNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "AKSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "AZUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "AZNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "AZSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "ARUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "ARNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "ARSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "CAUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "CANA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "CASTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "COUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "CONA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "COSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "CTUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "CTNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "CTSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "DEUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "DENA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "DESTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "DCUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "DCNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "DCSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "FLUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "FLNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "FLSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "GAUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "GANA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "GASTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "HIUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "HINA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "HISTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "IDUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "IDNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "IDSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "ILUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "ILNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "ILSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "INUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "INNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "INSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "IAUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "IANA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "IASTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "KSUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "KSNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "KSSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "KYUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "KYNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "KYSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "LAUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "LANA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "LASTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "MEUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MENA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MESTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "MDUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MDNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MDSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "MAUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MANA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MASTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "MIUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MINA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MISTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "MNUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MNNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MNSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "MSUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MSNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MSSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "MOUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MONA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MOSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "MTUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MTNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "MTSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "NEUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NENA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NESTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "NVUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NVNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NVSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "NHUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NHNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NHSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "NJUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NJNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NJSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "NMUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NMNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NMSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "NYUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NYNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NYSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "NCUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NCNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NCSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "NDUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NDNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "NDSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "OHUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "OHNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "OHSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "OKUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "OKNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "OKSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "ORUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "ORNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "ORSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "PAUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "PANA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "PASTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "RIUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "RINA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "RISTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "SCUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "SCNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "SCSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "SDUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "SDNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "SDSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "TNUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "TNNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "TNSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "TXUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "TXNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "TXSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "UTUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "UTNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "UTSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "VTUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "VTNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "VTSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "VAUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "VANA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "VASTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "WAUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "WANA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "WASTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "WVUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "WVNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "WVSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "WIUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "WINA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "WISTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "WYUR": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "WYNA": {
+   "release": "State Employment and Unemployment",
+   "release_id": 112
+  },
+  "WYSTHPI": {
+   "release": "House Price Index",
+   "release_id": 171
+  },
+  "CLVMNACSCAB1GQEA19": {
+   "release": "National Accounts - GDP (Eurostat)",
+   "release_id": 267
+  },
+  "CLVMNACSCAB1GQDE": {
+   "release": "National Accounts - GDP (Eurostat)",
+   "release_id": 267
+  },
+  "NGDPRSAXDCGBQ": {
+   "release": "International Financial Statistics",
+   "release_id": 239
+  },
+  "JPNRGDPEXP": {
+   "release": "National Accounts of Japan",
+   "release_id": 269
+  },
+  "NGDPRSAXDCCAQ": {
+   "release": "International Financial Statistics",
+   "release_id": 239
+  },
+  "IRLTLT01DEM156N": {
+   "release": "Main Economic Indicators",
+   "release_id": 205
+  },
+  "IRLTLT01GBM156N": {
+   "release": "Main Economic Indicators",
+   "release_id": 205
+  },
+  "IRLTLT01JPM156N": {
+   "release": "Main Economic Indicators",
+   "release_id": 205
+  },
+  "IRLTLT01CAM156N": {
+   "release": "Main Economic Indicators",
+   "release_id": 205
+  },
+  "LRHUTTTTGBM156S": {
+   "release": "Main Economic Indicators",
+   "release_id": 205
+  },
+  "LRHUTTTTJPM156S": {
+   "release": "Main Economic Indicators",
+   "release_id": 205
+  },
+  "LRHUTTTTCAM156S": {
+   "release": "Main Economic Indicators",
+   "release_id": 205
+  },
+  "DEXUSEU": {
+   "release": "H.10 Foreign Exchange Rates",
+   "release_id": 17
+  },
+  "DEXUSUK": {
+   "release": "H.10 Foreign Exchange Rates",
+   "release_id": 17
+  },
+  "DEXJPUS": {
+   "release": "H.10 Foreign Exchange Rates",
+   "release_id": 17
+  },
+  "DEXCHUS": {
+   "release": "H.10 Foreign Exchange Rates",
+   "release_id": 17
+  },
+  "DEXCAUS": {
+   "release": "H.10 Foreign Exchange Rates",
+   "release_id": 17
+  },
+  "DEXMXUS": {
+   "release": "H.10 Foreign Exchange Rates",
+   "release_id": 17
+  }
+ },
+ "releases": {
+  "304": [
+   {
+    "name": "Federal Reserve Bank of St. Louis",
+    "link": "http://www.stlouisfed.org/"
+   }
+  ],
+  "462": [
+   {
+    "name": "Realtor.com",
+    "link": "https://realtor.com"
+   }
+  ],
+  "354": [
+   {
+    "name": "Board of Governors of the Federal Reserve System (US)",
+    "link": "https://www.federalreserve.gov"
+   }
+  ],
+  "291": [
+   {
+    "name": "National Association of Realtors",
+    "link": "http://www.realtor.org"
+   }
+  ],
+  "296": [
+   {
+    "name": "U.S. Census Bureau",
+    "link": "http://www.census.gov/"
+   }
+  ],
+  "46": [
+   {
+    "name": "U.S. Bureau of Labor Statistics",
+    "link": "https://www.bls.gov/"
+   }
+  ],
+  "14": [
+   {
+    "name": "Board of Governors of the Federal Reserve System (US)",
+    "link": "https://www.federalreserve.gov"
+   }
+  ],
+  "18": [
+   {
+    "name": "Board of Governors of the Federal Reserve System (US)",
+    "link": "https://www.federalreserve.gov"
+   }
+  ],
+  "637": [
+   {
+    "name": "Federal Reserve Bank of Atlanta",
+    "link": "http://www.frbatlanta.org/"
+   }
+  ],
+  "456": [
+   {
+    "name": "Sahm, Claudia",
+    "link": "https://equitablegrowth.org/people/claudia-sahm/"
+   }
+  ],
+  "92": [
+   {
+    "name": "Federal Reserve Bank of St. Louis",
+    "link": "http://www.stlouisfed.org/"
+   }
+  ],
+  "221": [
+   {
+    "name": "Federal Reserve Bank of Chicago",
+    "link": "http://www.chicagofed.org"
+   }
+  ],
+  "441": [
+   {
+    "name": "Coinbase",
+    "link": "https://www.coinbase.com/"
+   }
+  ],
+  "89": [
+   {
+    "name": "Board of Governors of the Federal Reserve System (US)",
+    "link": "https://www.federalreserve.gov"
+   }
+  ],
+  "331": [
+   {
+    "name": "U.S. Bureau of Economic Analysis",
+    "link": "http://www.bea.gov/"
+   }
+  ],
+  "465": [
+   {
+    "name": "Lewis, Daniel J.",
+    "link": ""
+   },
+   {
+    "name": "Mertens, Karel",
+    "link": ""
+   },
+   {
+    "name": "Stock, James H.",
+    "link": ""
+   }
+  ],
+  "91": [
+   {
+    "name": "University of Michigan",
+    "link": "https://www.umich.edu/"
+   }
+  ],
+  "427": [
+   {
+    "name": "Moody\u2019s",
+    "link": "https://www.moodys.com/"
+   }
+  ],
+  "269": [
+   {
+    "name": "JP. Cabinet Office",
+    "link": "http://www.cao.go.jp/index-e.html"
+   }
+  ],
+  "54": [
+   {
+    "name": "U.S. Bureau of Economic Analysis",
+    "link": "http://www.bea.gov/"
+   }
+  ],
+  "212": [
+   {
+    "name": "U.S. Energy Information Administration",
+    "link": "http://www.eia.gov/"
+   }
+  ],
+  "101": [
+   {
+    "name": "Board of Governors of the Federal Reserve System (US)",
+    "link": "https://www.federalreserve.gov"
+   }
+  ],
+  "112": [
+   {
+    "name": "U.S. Bureau of Labor Statistics",
+    "link": "https://www.bls.gov/"
+   }
+  ],
+  "242": [
+   {
+    "name": "Federal Reserve Bank of St. Louis",
+    "link": "http://www.stlouisfed.org/"
+   }
+  ],
+  "386": [
+   {
+    "name": "Federal Reserve Bank of Atlanta",
+    "link": "http://www.frbatlanta.org/"
+   }
+  ],
+  "21": [
+   {
+    "name": "Board of Governors of the Federal Reserve System (US)",
+    "link": "https://www.federalreserve.gov"
+   }
+  ],
+  "171": [
+   {
+    "name": "U.S. Federal Housing Finance Agency",
+    "link": "http://www.fhfa.gov/"
+   }
+  ],
+  "239": [
+   {
+    "name": "International Monetary Fund",
+    "link": "https://www.imf.org/external/index.htm"
+   }
+  ],
+  "20": [
+   {
+    "name": "Board of Governors of the Federal Reserve System (US)",
+    "link": "https://www.federalreserve.gov"
+   }
+  ],
+  "180": [
+   {
+    "name": "U.S. Employment and Training Administration",
+    "link": "http://www.doleta.gov"
+   }
+  ],
+  "436": [
+   {
+    "name": "U.S. Census Bureau",
+    "link": "http://www.census.gov/"
+   }
+  ],
+  "27": [
+   {
+    "name": "U.S. Census Bureau",
+    "link": "http://www.census.gov/"
+   },
+   {
+    "name": "U.S. Department of Housing and Urban Development",
+    "link": "http://www.hud.gov/"
+   }
+  ],
+  "17": [
+   {
+    "name": "Board of Governors of the Federal Reserve System (US)",
+    "link": "https://www.federalreserve.gov"
+   }
+  ],
+  "209": [
+   {
+    "name": "Ice Data Indices, LLC",
+    "link": "https://www.theice.com/market-data/indices"
+   }
+  ],
+  "328": [
+   {
+    "name": "Nasdaq, Inc.",
+    "link": "https://www.nasdaq.com/"
+   }
+  ],
+  "205": [
+   {
+    "name": "Organization for Economic Co-operation and Development",
+    "link": "http://www.oecd.org/"
+   }
+  ],
+  "9": [
+   {
+    "name": "U.S. Census Bureau",
+    "link": "http://www.census.gov/"
+   }
+  ],
+  "22": [
+   {
+    "name": "Board of Governors of the Federal Reserve System (US)",
+    "link": "https://www.federalreserve.gov"
+   }
+  ],
+  "11": [
+   {
+    "name": "U.S. Bureau of Labor Statistics",
+    "link": "https://www.bls.gov/"
+   }
+  ],
+  "95": [
+   {
+    "name": "U.S. Census Bureau",
+    "link": "http://www.census.gov/"
+   }
+  ],
+  "10": [
+   {
+    "name": "U.S. Bureau of Labor Statistics",
+    "link": "https://www.bls.gov/"
+   }
+  ],
+  "229": [
+   {
+    "name": "U.S. Census Bureau",
+    "link": "http://www.census.gov/"
+   }
+  ],
+  "231": [
+   {
+    "name": "Board of Governors of the Federal Reserve System (US)",
+    "link": "https://www.federalreserve.gov"
+   }
+  ],
+  "13": [
+   {
+    "name": "Board of Governors of the Federal Reserve System (US)",
+    "link": "https://www.federalreserve.gov"
+   }
+  ],
+  "473": [
+   {
+    "name": "Optimal Blue",
+    "link": "https://www2.optimalblue.com/"
+   }
+  ],
+  "445": [
+   {
+    "name": "Federal Reserve Bank of New York",
+    "link": "http://www.newyorkfed.org/"
+   }
+  ],
+  "190": [
+   {
+    "name": "Freddie Mac",
+    "link": "http://www.freddiemac.com/index.html"
+   }
+  ],
+  "97": [
+   {
+    "name": "U.S. Census Bureau",
+    "link": "http://www.census.gov/"
+   },
+   {
+    "name": "U.S. Department of Housing and Urban Development",
+    "link": "http://www.hud.gov/"
+   }
+  ],
+  "93": [
+   {
+    "name": "U.S. Bureau of Economic Analysis",
+    "link": "http://www.bea.gov/"
+   }
+  ],
+  "53": [
+   {
+    "name": "U.S. Bureau of Economic Analysis",
+    "link": "http://www.bea.gov/"
+   }
+  ],
+  "199": [
+   {
+    "name": "S&P Dow Jones Indices LLC",
+    "link": "https://www.spglobal.com/en"
+   }
+  ],
+  "267": [
+   {
+    "name": "Eurostat",
+    "link": "https://ec.europa.eu/eurostat/web/main/home"
+   }
+  ],
+  "50": [
+   {
+    "name": "U.S. Bureau of Labor Statistics",
+    "link": "https://www.bls.gov/"
+   }
+  ],
+  "25": [
+   {
+    "name": "U.S. Census Bureau",
+    "link": "http://www.census.gov/"
+   }
+  ],
+  "179": [
+   {
+    "name": "U.S. Census Bureau",
+    "link": "http://www.census.gov/"
+   }
+  ],
+  "200": [
+   {
+    "name": "Chicago Board Options Exchange",
+    "link": "http://www.cboe.com/"
+   }
+  ],
+  "187": [
+   {
+    "name": "Federal Reserve Bank of St. Louis",
+    "link": "http://www.stlouisfed.org/"
+   }
+  ],
+  "192": [
+   {
+    "name": "U.S. Bureau of Labor Statistics",
+    "link": "https://www.bls.gov/"
+   }
+  ],
+  "476": [
+   {
+    "name": "Indeed",
+    "link": "https://www.hiringlab.org/"
+   }
+  ],
+  "47": [
+   {
+    "name": "U.S. Bureau of Labor Statistics",
+    "link": "https://www.bls.gov/"
+   }
+  ]
+ }
+}

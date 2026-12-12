@@ -82,10 +82,12 @@ if how == 'levels':
 tab_plot, tab_summary, tab_corr, tab_table = st.tabs(['Plot', 'Summary', 'Correlations', 'Table'])
 
 with tab_plot:
+    markers = st.pills('Markers', ph.MARKERS, selection_mode='multi', default=['Major events'], label_visibility='collapsed')
     #same chart style as Deep Dive: recession shading, zero line when the data crosses zero
-    fig = ph.line_chart(df.sort_values('date'), start, end, y_title, kind=chart_type.lower(), height=520)
+    fig = ph.line_chart(df.sort_values('date'), start, end, y_title, kind=chart_type.lower(), height=520, events=markers)
     fig.update_layout(title=eh.TRANSFORMS[how][0], margin=dict(t=50, b=10))
     st.plotly_chart(fig, width='stretch', theme='streamlit')
+    ph.source_caption(list(series.loc[picked, 'series_id']) if 'series_id' in series.columns else [])
 
 with tab_summary:
     summary = eh.summary_table(df)

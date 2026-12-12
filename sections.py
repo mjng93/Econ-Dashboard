@@ -6,7 +6,7 @@ Home tile:        (series_id, transform, title, number format, good direction[, 
 Deep Dive panel:  (title, caption, [(series_id, transform, short name), ...], number format, y-axis title, extras)
                   or the name of a custom panel drawn in deep_dive.py ('fed_watch', 'yield_curve', 'sectors', 'stocks',
                   'recession_risk', 'inflation_nowcast', 'revisions:<series_id>', 'beveridge', 'vu_phillips',
-                  'quits_wages', 'market_moves', 'gdp_mix', 'jobs_mix')
+                  'quits_wages', 'market_moves', 'gdp_mix', 'jobs_mix', 'state_map', 'metro_homes', 'global_snapshot')
 extras: kind='line' | 'bar' | 'bar_first' | 'stack', ref={name: y}, table='headline' | 'returns'.
 Chart rule: changes over a quarter or less (MoM, QoQ, monthly job gains) are bars; YoY and levels are lines.
 """
@@ -232,6 +232,52 @@ DEEP_DIVE = {
         ('Supply', "Active listings (YoY) and months' supply of new homes.",
          [('ACTLISCOUUS', 'yoy', 'Active listings (YoY %)'), ('MSACSR', 'levels', "New homes: months' supply")], '{:.1f}', '', {}),
     ],
+    'Regional': [
+        'state_map',
+        ('Unemployment in the largest states', 'The six most populous states vs the U.S. rate (BLS, seasonally adjusted).',
+         [('UNRATE', 'levels', 'United States'), ('CAUR', 'levels', 'California'), ('TXUR', 'levels', 'Texas'),
+          ('FLUR', 'levels', 'Florida'), ('NYUR', 'levels', 'New York'), ('PAUR', 'levels', 'Pennsylvania'),
+          ('ILUR', 'levels', 'Illinois')], PCT, '%', {}),
+        ('Job growth in the largest states', 'Nonfarm payrolls, % change from a year earlier.',
+         [('PAYEMS', 'yoy', 'United States'), ('CANA', 'yoy', 'California'), ('TXNA', 'yoy', 'Texas'),
+          ('FLNA', 'yoy', 'Florida'), ('NYNA', 'yoy', 'New York'), ('PANA', 'yoy', 'Pennsylvania'),
+          ('ILNA', 'yoy', 'Illinois')], PCT, 'YoY %', {}),
+        'metro_homes',
+    ],
+    'Global': [
+        'global_snapshot',
+        ('Growth', 'Real GDP, % change from a year earlier. (China does not publish quarterly real GDP levels that FRED '
+         'carries, so it is left out here.)',
+         [('GDPC1', 'yoy', '🇺🇸 United States'), ('CLVMNACSCAB1GQEA19', 'yoy', '🇪🇺 Euro area'), ('CLVMNACSCAB1GQDE', 'yoy', '🇩🇪 Germany'),
+          ('NGDPRSAXDCGBQ', 'yoy', '🇬🇧 United Kingdom'), ('JPNRGDPEXP', 'yoy', '🇯🇵 Japan'), ('NGDPRSAXDCCAQ', 'yoy', '🇨🇦 Canada')],
+         PCT, 'YoY %', {}),
+        ('Inflation', 'Consumer prices, % change from a year earlier, as compiled by the BIS from national sources '
+         '(euro area = HICP).',
+         [('BIS_CPI_US', 'levels', '🇺🇸 United States'), ('BIS_CPI_XM', 'levels', '🇪🇺 Euro area'), ('BIS_CPI_GB', 'levels', '🇬🇧 United Kingdom'),
+          ('BIS_CPI_JP', 'levels', '🇯🇵 Japan'), ('BIS_CPI_CA', 'levels', '🇨🇦 Canada'), ('BIS_CPI_CN', 'levels', '🇨🇳 China'),
+          ('BIS_CPI_MX', 'levels', '🇲🇽 Mexico')], PCT, 'YoY %', dict(ref={'2% target': 2})),
+        ('Policy rates', 'Central bank policy rates at the end of each month (BIS). U.S. = midpoint of the fed funds range; '
+         'China = 1-year loan prime rate.',
+         [('BIS_POLICY_US', 'levels', '🇺🇸 Federal Reserve'), ('BIS_POLICY_XM', 'levels', '🇪🇺 ECB'), ('BIS_POLICY_GB', 'levels', '🇬🇧 Bank of England'),
+          ('BIS_POLICY_JP', 'levels', '🇯🇵 Bank of Japan'), ('BIS_POLICY_CA', 'levels', '🇨🇦 Bank of Canada'), ('BIS_POLICY_CN', 'levels', "🇨🇳 People's Bank of China"),
+          ('BIS_POLICY_MX', 'levels', '🇲🇽 Banxico')], '{:.2f}%', '%', {}),
+        ('10-year government bond yields', 'Monthly averages (OECD); Germany stands in for the euro area.',
+         [('DGS10', 'levels', '🇺🇸 United States'), ('IRLTLT01DEM156N', 'levels', '🇩🇪 Germany'), ('IRLTLT01GBM156N', 'levels', '🇬🇧 United Kingdom'),
+          ('IRLTLT01JPM156N', 'levels', '🇯🇵 Japan'), ('IRLTLT01CAM156N', 'levels', '🇨🇦 Canada')], '{:.2f}%', '%', {}),
+        ('Unemployment', 'Harmonized unemployment rates (OECD). The euro-area series on FRED stopped in 2023.',
+         [('UNRATE', 'levels', '🇺🇸 United States'), ('LRHUTTTTGBM156S', 'levels', '🇬🇧 United Kingdom'),
+          ('LRHUTTTTJPM156S', 'levels', '🇯🇵 Japan'), ('LRHUTTTTCAM156S', 'levels', '🇨🇦 Canada')], PCT, '%', {}),
+        ('Stock markets', 'Indexed to 100 at the start of the selected period, in local currency.',
+         [('^GSPC', 'index', '🇺🇸 S&P 500'), ('^STOXX50E', 'index', '🇪🇺 Euro Stoxx 50'), ('^FTSE', 'index', '🇬🇧 FTSE 100'),
+          ('^N225', 'index', '🇯🇵 Nikkei 225'), ('^GSPTSE', 'index', '🇨🇦 S&P/TSX'), ('000001.SS', 'index', '🇨🇳 Shanghai'),
+          ('^MXX', 'index', '🇲🇽 IPC (Mexico)'), ('EEM', 'index', '🌏 Emerging markets (EEM)')], '{:.1f}', 'Index (start = 100)',
+         dict(table='returns')),
+        ('The dollar vs other currencies', 'Foreign currency per U.S. dollar, indexed to 100 at the start of the period: '
+         'up = a stronger dollar.',
+         [('EUR_PER_USD', 'index', '🇪🇺 Euro'), ('GBP_PER_USD', 'index', '🇬🇧 Pound'), ('DEXJPUS', 'index', '🇯🇵 Yen'),
+          ('DEXCHUS', 'index', '🇨🇳 Yuan'), ('DEXCAUS', 'index', '🇨🇦 Canadian dollar'), ('DEXMXUS', 'index', '🇲🇽 Peso')],
+         '{:.1f}', 'Index (start = 100)', dict(table='returns')),
+    ],
     'Economy Mix': [
         'gdp_mix',
         'jobs_mix',
@@ -258,3 +304,22 @@ MIX_GROUPS = {
 MARKET_MOVES = [('^GSPC', 'S&P 500'), ('NASDAQ100', 'Nasdaq 100'), ('^DJI', 'Dow Jones'), ('^RUT', 'Russell 2000'),
                 ('VEU', 'International ex-US'), ('DTWEXBGS', 'Dollar (broad)'), ('DCOILWTICO', 'Oil (WTI)'),
                 ('GC=F', 'Gold'), ('CBBTCUSD', 'Bitcoin')]
+
+#Global snapshot: the series behind each economy's row (None = not available on a current basis)
+COUNTRIES = {
+    '🇺🇸 United States': dict(gdp='GDPC1', cpi='BIS_CPI_US', policy='BIS_POLICY_US', y10='DGS10', unemp='UNRATE', fx='USD', stocks='^GSPC'),
+    '🇪🇺 Euro area': dict(gdp='CLVMNACSCAB1GQEA19', cpi='BIS_CPI_XM', policy='BIS_POLICY_XM', y10='IRLTLT01DEM156N', unemp=None,
+                      fx='EUR_PER_USD', stocks='^STOXX50E'),
+    '🇬🇧 United Kingdom': dict(gdp='NGDPRSAXDCGBQ', cpi='BIS_CPI_GB', policy='BIS_POLICY_GB', y10='IRLTLT01GBM156N',
+                           unemp='LRHUTTTTGBM156S', fx='GBP_PER_USD', stocks='^FTSE'),
+    '🇯🇵 Japan': dict(gdp='JPNRGDPEXP', cpi='BIS_CPI_JP', policy='BIS_POLICY_JP', y10='IRLTLT01JPM156N', unemp='LRHUTTTTJPM156S',
+                  fx='DEXJPUS', stocks='^N225'),
+    '🇨🇦 Canada': dict(gdp='NGDPRSAXDCCAQ', cpi='BIS_CPI_CA', policy='BIS_POLICY_CA', y10='IRLTLT01CAM156N', unemp='LRHUTTTTCAM156S',
+                   fx='DEXCAUS', stocks='^GSPTSE'),
+    '🇨🇳 China': dict(gdp=None, cpi='BIS_CPI_CN', policy='BIS_POLICY_CN', y10=None, unemp=None, fx='DEXCHUS', stocks='000001.SS'),
+    '🇲🇽 Mexico': dict(gdp=None, cpi='BIS_CPI_MX', policy='BIS_POLICY_MX', y10=None, unemp=None, fx='DEXMXUS', stocks='^MXX'),
+}
+
+#icons shown on the Deep Dive section tabs
+SECTION_ICONS = {'Growth': '🏭', 'Labor': '👷', 'Inflation': '💲', 'Consumer': '🛒', 'Business': '⚙️', 'Rates & Credit': '🏦',
+                 'Markets': '💹', 'Housing': '🏠', 'Regional': '🗺️', 'Global': '🌍', 'Economy Mix': '🧩'}

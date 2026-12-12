@@ -257,3 +257,198 @@ USEHS,Employment: Education and Health Services,Employment - By Sector,M,Thous. 
 USLAH,Employment: Leisure and Hospitality,Employment - By Sector,M,Thous. Persons,FRED
 USSERV,Employment: Other Services,Employment - By Sector,M,Thous. Persons,FRED
 USGOVT,Employment: Government,Employment - By Sector,M,Thous. Persons,FRED
+ALUR,Unemployment Rate: Alabama,Regional - State Unemployment,M,%,FRED
+ALNA,Nonfarm Payrolls: Alabama,Regional - State Payrolls,M,Thous. Persons,FRED
+ALSTHPI,House Price Index (FHFA): Alabama,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+AKUR,Unemployment Rate: Alaska,Regional - State Unemployment,M,%,FRED
+AKNA,Nonfarm Payrolls: Alaska,Regional - State Payrolls,M,Thous. Persons,FRED
+AKSTHPI,House Price Index (FHFA): Alaska,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+AZUR,Unemployment Rate: Arizona,Regional - State Unemployment,M,%,FRED
+AZNA,Nonfarm Payrolls: Arizona,Regional - State Payrolls,M,Thous. Persons,FRED
+AZSTHPI,House Price Index (FHFA): Arizona,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+ARUR,Unemployment Rate: Arkansas,Regional - State Unemployment,M,%,FRED
+ARNA,Nonfarm Payrolls: Arkansas,Regional - State Payrolls,M,Thous. Persons,FRED
+ARSTHPI,House Price Index (FHFA): Arkansas,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+CAUR,Unemployment Rate: California,Regional - State Unemployment,M,%,FRED
+CANA,Nonfarm Payrolls: California,Regional - State Payrolls,M,Thous. Persons,FRED
+CASTHPI,House Price Index (FHFA): California,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+COUR,Unemployment Rate: Colorado,Regional - State Unemployment,M,%,FRED
+CONA,Nonfarm Payrolls: Colorado,Regional - State Payrolls,M,Thous. Persons,FRED
+COSTHPI,House Price Index (FHFA): Colorado,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+CTUR,Unemployment Rate: Connecticut,Regional - State Unemployment,M,%,FRED
+CTNA,Nonfarm Payrolls: Connecticut,Regional - State Payrolls,M,Thous. Persons,FRED
+CTSTHPI,House Price Index (FHFA): Connecticut,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+DEUR,Unemployment Rate: Delaware,Regional - State Unemployment,M,%,FRED
+DENA,Nonfarm Payrolls: Delaware,Regional - State Payrolls,M,Thous. Persons,FRED
+DESTHPI,House Price Index (FHFA): Delaware,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+DCUR,Unemployment Rate: District of Columbia,Regional - State Unemployment,M,%,FRED
+DCNA,Nonfarm Payrolls: District of Columbia,Regional - State Payrolls,M,Thous. Persons,FRED
+DCSTHPI,House Price Index (FHFA): District of Columbia,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+FLUR,Unemployment Rate: Florida,Regional - State Unemployment,M,%,FRED
+FLNA,Nonfarm Payrolls: Florida,Regional - State Payrolls,M,Thous. Persons,FRED
+FLSTHPI,House Price Index (FHFA): Florida,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+GAUR,Unemployment Rate: Georgia,Regional - State Unemployment,M,%,FRED
+GANA,Nonfarm Payrolls: Georgia,Regional - State Payrolls,M,Thous. Persons,FRED
+GASTHPI,House Price Index (FHFA): Georgia,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+HIUR,Unemployment Rate: Hawaii,Regional - State Unemployment,M,%,FRED
+HINA,Nonfarm Payrolls: Hawaii,Regional - State Payrolls,M,Thous. Persons,FRED
+HISTHPI,House Price Index (FHFA): Hawaii,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+IDUR,Unemployment Rate: Idaho,Regional - State Unemployment,M,%,FRED
+IDNA,Nonfarm Payrolls: Idaho,Regional - State Payrolls,M,Thous. Persons,FRED
+IDSTHPI,House Price Index (FHFA): Idaho,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+ILUR,Unemployment Rate: Illinois,Regional - State Unemployment,M,%,FRED
+ILNA,Nonfarm Payrolls: Illinois,Regional - State Payrolls,M,Thous. Persons,FRED
+ILSTHPI,House Price Index (FHFA): Illinois,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+INUR,Unemployment Rate: Indiana,Regional - State Unemployment,M,%,FRED
+INNA,Nonfarm Payrolls: Indiana,Regional - State Payrolls,M,Thous. Persons,FRED
+INSTHPI,House Price Index (FHFA): Indiana,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+IAUR,Unemployment Rate: Iowa,Regional - State Unemployment,M,%,FRED
+IANA,Nonfarm Payrolls: Iowa,Regional - State Payrolls,M,Thous. Persons,FRED
+IASTHPI,House Price Index (FHFA): Iowa,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+KSUR,Unemployment Rate: Kansas,Regional - State Unemployment,M,%,FRED
+KSNA,Nonfarm Payrolls: Kansas,Regional - State Payrolls,M,Thous. Persons,FRED
+KSSTHPI,House Price Index (FHFA): Kansas,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+KYUR,Unemployment Rate: Kentucky,Regional - State Unemployment,M,%,FRED
+KYNA,Nonfarm Payrolls: Kentucky,Regional - State Payrolls,M,Thous. Persons,FRED
+KYSTHPI,House Price Index (FHFA): Kentucky,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+LAUR,Unemployment Rate: Louisiana,Regional - State Unemployment,M,%,FRED
+LANA,Nonfarm Payrolls: Louisiana,Regional - State Payrolls,M,Thous. Persons,FRED
+LASTHPI,House Price Index (FHFA): Louisiana,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+MEUR,Unemployment Rate: Maine,Regional - State Unemployment,M,%,FRED
+MENA,Nonfarm Payrolls: Maine,Regional - State Payrolls,M,Thous. Persons,FRED
+MESTHPI,House Price Index (FHFA): Maine,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+MDUR,Unemployment Rate: Maryland,Regional - State Unemployment,M,%,FRED
+MDNA,Nonfarm Payrolls: Maryland,Regional - State Payrolls,M,Thous. Persons,FRED
+MDSTHPI,House Price Index (FHFA): Maryland,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+MAUR,Unemployment Rate: Massachusetts,Regional - State Unemployment,M,%,FRED
+MANA,Nonfarm Payrolls: Massachusetts,Regional - State Payrolls,M,Thous. Persons,FRED
+MASTHPI,House Price Index (FHFA): Massachusetts,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+MIUR,Unemployment Rate: Michigan,Regional - State Unemployment,M,%,FRED
+MINA,Nonfarm Payrolls: Michigan,Regional - State Payrolls,M,Thous. Persons,FRED
+MISTHPI,House Price Index (FHFA): Michigan,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+MNUR,Unemployment Rate: Minnesota,Regional - State Unemployment,M,%,FRED
+MNNA,Nonfarm Payrolls: Minnesota,Regional - State Payrolls,M,Thous. Persons,FRED
+MNSTHPI,House Price Index (FHFA): Minnesota,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+MSUR,Unemployment Rate: Mississippi,Regional - State Unemployment,M,%,FRED
+MSNA,Nonfarm Payrolls: Mississippi,Regional - State Payrolls,M,Thous. Persons,FRED
+MSSTHPI,House Price Index (FHFA): Mississippi,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+MOUR,Unemployment Rate: Missouri,Regional - State Unemployment,M,%,FRED
+MONA,Nonfarm Payrolls: Missouri,Regional - State Payrolls,M,Thous. Persons,FRED
+MOSTHPI,House Price Index (FHFA): Missouri,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+MTUR,Unemployment Rate: Montana,Regional - State Unemployment,M,%,FRED
+MTNA,Nonfarm Payrolls: Montana,Regional - State Payrolls,M,Thous. Persons,FRED
+MTSTHPI,House Price Index (FHFA): Montana,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+NEUR,Unemployment Rate: Nebraska,Regional - State Unemployment,M,%,FRED
+NENA,Nonfarm Payrolls: Nebraska,Regional - State Payrolls,M,Thous. Persons,FRED
+NESTHPI,House Price Index (FHFA): Nebraska,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+NVUR,Unemployment Rate: Nevada,Regional - State Unemployment,M,%,FRED
+NVNA,Nonfarm Payrolls: Nevada,Regional - State Payrolls,M,Thous. Persons,FRED
+NVSTHPI,House Price Index (FHFA): Nevada,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+NHUR,Unemployment Rate: New Hampshire,Regional - State Unemployment,M,%,FRED
+NHNA,Nonfarm Payrolls: New Hampshire,Regional - State Payrolls,M,Thous. Persons,FRED
+NHSTHPI,House Price Index (FHFA): New Hampshire,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+NJUR,Unemployment Rate: New Jersey,Regional - State Unemployment,M,%,FRED
+NJNA,Nonfarm Payrolls: New Jersey,Regional - State Payrolls,M,Thous. Persons,FRED
+NJSTHPI,House Price Index (FHFA): New Jersey,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+NMUR,Unemployment Rate: New Mexico,Regional - State Unemployment,M,%,FRED
+NMNA,Nonfarm Payrolls: New Mexico,Regional - State Payrolls,M,Thous. Persons,FRED
+NMSTHPI,House Price Index (FHFA): New Mexico,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+NYUR,Unemployment Rate: New York,Regional - State Unemployment,M,%,FRED
+NYNA,Nonfarm Payrolls: New York,Regional - State Payrolls,M,Thous. Persons,FRED
+NYSTHPI,House Price Index (FHFA): New York,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+NCUR,Unemployment Rate: North Carolina,Regional - State Unemployment,M,%,FRED
+NCNA,Nonfarm Payrolls: North Carolina,Regional - State Payrolls,M,Thous. Persons,FRED
+NCSTHPI,House Price Index (FHFA): North Carolina,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+NDUR,Unemployment Rate: North Dakota,Regional - State Unemployment,M,%,FRED
+NDNA,Nonfarm Payrolls: North Dakota,Regional - State Payrolls,M,Thous. Persons,FRED
+NDSTHPI,House Price Index (FHFA): North Dakota,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+OHUR,Unemployment Rate: Ohio,Regional - State Unemployment,M,%,FRED
+OHNA,Nonfarm Payrolls: Ohio,Regional - State Payrolls,M,Thous. Persons,FRED
+OHSTHPI,House Price Index (FHFA): Ohio,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+OKUR,Unemployment Rate: Oklahoma,Regional - State Unemployment,M,%,FRED
+OKNA,Nonfarm Payrolls: Oklahoma,Regional - State Payrolls,M,Thous. Persons,FRED
+OKSTHPI,House Price Index (FHFA): Oklahoma,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+ORUR,Unemployment Rate: Oregon,Regional - State Unemployment,M,%,FRED
+ORNA,Nonfarm Payrolls: Oregon,Regional - State Payrolls,M,Thous. Persons,FRED
+ORSTHPI,House Price Index (FHFA): Oregon,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+PAUR,Unemployment Rate: Pennsylvania,Regional - State Unemployment,M,%,FRED
+PANA,Nonfarm Payrolls: Pennsylvania,Regional - State Payrolls,M,Thous. Persons,FRED
+PASTHPI,House Price Index (FHFA): Pennsylvania,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+RIUR,Unemployment Rate: Rhode Island,Regional - State Unemployment,M,%,FRED
+RINA,Nonfarm Payrolls: Rhode Island,Regional - State Payrolls,M,Thous. Persons,FRED
+RISTHPI,House Price Index (FHFA): Rhode Island,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+SCUR,Unemployment Rate: South Carolina,Regional - State Unemployment,M,%,FRED
+SCNA,Nonfarm Payrolls: South Carolina,Regional - State Payrolls,M,Thous. Persons,FRED
+SCSTHPI,House Price Index (FHFA): South Carolina,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+SDUR,Unemployment Rate: South Dakota,Regional - State Unemployment,M,%,FRED
+SDNA,Nonfarm Payrolls: South Dakota,Regional - State Payrolls,M,Thous. Persons,FRED
+SDSTHPI,House Price Index (FHFA): South Dakota,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+TNUR,Unemployment Rate: Tennessee,Regional - State Unemployment,M,%,FRED
+TNNA,Nonfarm Payrolls: Tennessee,Regional - State Payrolls,M,Thous. Persons,FRED
+TNSTHPI,House Price Index (FHFA): Tennessee,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+TXUR,Unemployment Rate: Texas,Regional - State Unemployment,M,%,FRED
+TXNA,Nonfarm Payrolls: Texas,Regional - State Payrolls,M,Thous. Persons,FRED
+TXSTHPI,House Price Index (FHFA): Texas,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+UTUR,Unemployment Rate: Utah,Regional - State Unemployment,M,%,FRED
+UTNA,Nonfarm Payrolls: Utah,Regional - State Payrolls,M,Thous. Persons,FRED
+UTSTHPI,House Price Index (FHFA): Utah,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+VTUR,Unemployment Rate: Vermont,Regional - State Unemployment,M,%,FRED
+VTNA,Nonfarm Payrolls: Vermont,Regional - State Payrolls,M,Thous. Persons,FRED
+VTSTHPI,House Price Index (FHFA): Vermont,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+VAUR,Unemployment Rate: Virginia,Regional - State Unemployment,M,%,FRED
+VANA,Nonfarm Payrolls: Virginia,Regional - State Payrolls,M,Thous. Persons,FRED
+VASTHPI,House Price Index (FHFA): Virginia,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+WAUR,Unemployment Rate: Washington,Regional - State Unemployment,M,%,FRED
+WANA,Nonfarm Payrolls: Washington,Regional - State Payrolls,M,Thous. Persons,FRED
+WASTHPI,House Price Index (FHFA): Washington,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+WVUR,Unemployment Rate: West Virginia,Regional - State Unemployment,M,%,FRED
+WVNA,Nonfarm Payrolls: West Virginia,Regional - State Payrolls,M,Thous. Persons,FRED
+WVSTHPI,House Price Index (FHFA): West Virginia,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+WIUR,Unemployment Rate: Wisconsin,Regional - State Unemployment,M,%,FRED
+WINA,Nonfarm Payrolls: Wisconsin,Regional - State Payrolls,M,Thous. Persons,FRED
+WISTHPI,House Price Index (FHFA): Wisconsin,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+WYUR,Unemployment Rate: Wyoming,Regional - State Unemployment,M,%,FRED
+WYNA,Nonfarm Payrolls: Wyoming,Regional - State Payrolls,M,Thous. Persons,FRED
+WYSTHPI,House Price Index (FHFA): Wyoming,Regional - State Home Prices,Q,Index 1980 Q1=100,FRED
+CLVMNACSCAB1GQEA19,Real GDP: Euro Area,Global - GDP,Q,Mil. Chn. 2010 EUR,FRED
+CLVMNACSCAB1GQDE,Real GDP: Germany,Global - GDP,Q,Mil. Chn. 2010 EUR,FRED
+NGDPRSAXDCGBQ,Real GDP: United Kingdom,Global - GDP,Q,Mil. GBP,FRED
+JPNRGDPEXP,Real GDP: Japan,Global - GDP,Q,Bil. Chn. 2015 JPY,FRED
+NGDPRSAXDCCAQ,Real GDP: Canada,Global - GDP,Q,Mil. CAD,FRED
+IRLTLT01DEM156N,10-Year Bond Yield: Germany,Global - Rates,M,%,FRED
+IRLTLT01GBM156N,10-Year Bond Yield: United Kingdom,Global - Rates,M,%,FRED
+IRLTLT01JPM156N,10-Year Bond Yield: Japan,Global - Rates,M,%,FRED
+IRLTLT01CAM156N,10-Year Bond Yield: Canada,Global - Rates,M,%,FRED
+LRHUTTTTGBM156S,Unemployment Rate: United Kingdom,Global - Labor,M,%,FRED
+LRHUTTTTJPM156S,Unemployment Rate: Japan,Global - Labor,M,%,FRED
+LRHUTTTTCAM156S,Unemployment Rate: Canada,Global - Labor,M,%,FRED
+DEXUSEU,U.S. Dollars per Euro,Global - Currencies,D,USD per EUR,FRED
+DEXUSUK,U.S. Dollars per Pound,Global - Currencies,D,USD per GBP,FRED
+DEXJPUS,Yen per U.S. Dollar,Global - Currencies,D,JPY per USD,FRED
+DEXCHUS,Yuan per U.S. Dollar,Global - Currencies,D,CNY per USD,FRED
+DEXCAUS,Canadian Dollars per U.S. Dollar,Global - Currencies,D,CAD per USD,FRED
+DEXMXUS,Pesos per U.S. Dollar,Global - Currencies,D,MXN per USD,FRED
+EUR_PER_USD,Euros per U.S. Dollar,Global - Currencies,D,EUR per USD,Derived
+GBP_PER_USD,Pounds per U.S. Dollar,Global - Currencies,D,GBP per USD,Derived
+^STOXX50E,Euro Stoxx 50,Global - Stocks,D,Index,Yahoo
+^FTSE,FTSE 100 (UK),Global - Stocks,D,Index,Yahoo
+^N225,Nikkei 225 (Japan),Global - Stocks,D,Index,Yahoo
+^GSPTSE,S&P/TSX (Canada),Global - Stocks,D,Index,Yahoo
+000001.SS,Shanghai Composite (China),Global - Stocks,D,Index,Yahoo
+^HSI,Hang Seng (Hong Kong),Global - Stocks,D,Index,Yahoo
+^MXX,IPC (Mexico),Global - Stocks,D,Index,Yahoo
+EEM,Emerging Markets (EEM),Global - Stocks,D,$,Yahoo
+BIS_CPI_US,CPI Inflation (YoY): United States,Global - Inflation,M,% YoY,BIS
+BIS_POLICY_US,Central Bank Policy Rate: United States,Global - Rates,M,%,BIS
+BIS_CPI_XM,CPI Inflation (YoY): Euro Area,Global - Inflation,M,% YoY,BIS
+BIS_POLICY_XM,Central Bank Policy Rate: Euro Area,Global - Rates,M,%,BIS
+BIS_CPI_GB,CPI Inflation (YoY): United Kingdom,Global - Inflation,M,% YoY,BIS
+BIS_POLICY_GB,Central Bank Policy Rate: United Kingdom,Global - Rates,M,%,BIS
+BIS_CPI_JP,CPI Inflation (YoY): Japan,Global - Inflation,M,% YoY,BIS
+BIS_POLICY_JP,Central Bank Policy Rate: Japan,Global - Rates,M,%,BIS
+BIS_CPI_CA,CPI Inflation (YoY): Canada,Global - Inflation,M,% YoY,BIS
+BIS_POLICY_CA,Central Bank Policy Rate: Canada,Global - Rates,M,%,BIS
+BIS_CPI_CN,CPI Inflation (YoY): China,Global - Inflation,M,% YoY,BIS
+BIS_POLICY_CN,Central Bank Policy Rate: China,Global - Rates,M,%,BIS
+BIS_CPI_MX,CPI Inflation (YoY): Mexico,Global - Inflation,M,% YoY,BIS
+BIS_POLICY_MX,Central Bank Policy Rate: Mexico,Global - Rates,M,%,BIS

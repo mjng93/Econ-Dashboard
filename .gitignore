@@ -2,3 +2,8 @@
 .Rhistory
 .RData
 .Ruserdata
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+# dated raw downloads stay local; data/econ_data.parquet is committed so the app runs on a fresh clone
+data/raw/

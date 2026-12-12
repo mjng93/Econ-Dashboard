@@ -1,0 +1,5 @@
+streamlit==1.46.1
+pandas>=2.2
+pyarrow
+plotly
+requests

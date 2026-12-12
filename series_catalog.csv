@@ -1,0 +1,96 @@
+series_id,label,category,frequency,units,source
+GDPC1,Real GDP,GDP,Q,Bil. Chn. 2017 $,FRED
+A939RX0Q048SBEA,Real GDP Per Capita,GDP,Q,Chn. 2017 $,FRED
+PCEC,PCE (Nominal),GDP,Q,Bil. $,FRED
+GPDIC1,Real Gross Private Domestic Investment,GDP,Q,Bil. Chn. 2017 $,FRED
+PNFIC1,Real Nonresidential Fixed Investment,GDP,Q,Bil. Chn. 2017 $,FRED
+NETEXC,Real Net Exports,GDP,Q,Bil. Chn. 2017 $,FRED
+GCEC1,Real Government Expenditures and Gross Investment,GDP,Q,Bil. Chn. 2017 $,FRED
+A825RX1Q020SBEA,Real Government Expenditures and Gross Investment - Federal Nondefense,GDP,Q,Bil. Chn. 2017 $,FRED
+OPHNFB,Real Labor Productivity,Productivity,Q,Index 2017=100,FRED
+OPHMFG,Real Labor Productivity - Manufacturing,Productivity,Q,Index 2017=100,FRED
+OPHPBS,Real Labor Productivity - Business,Productivity,Q,Index 2017=100,FRED
+ECOMSA,Retail Sales - E-commerce,Other Quarterly Data,Q,Mil. $,FRED
+ECOMPCTSA,E-commerce Share of Retail,Other Quarterly Data,Q,%,FRED
+TDSP,Household Debt Service Ratio,Other Quarterly Data,Q,%,FRED
+LNS12300060,Employment Population Ratio (Age 25-54),Employment,M,%,FRED
+LNS11300060,Labor Force Participation Rate (Age 25-54),Employment,M,%,FRED
+U6RATE,Unemployment Rate (U-6),Employment,M,%,FRED
+UNRATE,Unemployment Rate (U-3),Employment,M,%,FRED
+JTSJOL,Job Openings,Employment,M,Level in Thous.,FRED
+AHETPI,Average Hourly Earnings (Production and Non-Supervisory Workers),Employment,M,$ per Hour,FRED
+ICSA,Unemployment Insurance - Initial Claims,Employment,W,Number,FRED
+CCSA,Unemployment Insurance - Continued Claims,Employment,W,Number,FRED
+PCEPILFE,Core PCE Price Index,Inflation,M,Index 2017=100,FRED
+PCEPI,PCE Price Index,Inflation,M,Index 2017=100,FRED
+CPILFESL,Core CPI Price Index,Inflation,M,Index 1982-1984=100,FRED
+CPIAUCSL,CPI Price Index,Inflation,M,Index 1982-1984=100,FRED
+ANXAVS,"Capital Goods - Shipments (Nondefense, ex. aircraft)",Production & Industry,M,Mil. $,FRED
+NEWORDER,"Capital Goods - New Orders (Nondefense, ex. aircraft)",Production & Industry,M,Mil. $,FRED
+AMDMVS,Durable Goods - Shipments,Production & Industry,M,Mil. $,FRED
+DGORDER,Durable Goods - New Orders,Production & Industry,M,Mil. $,FRED
+INDPRO,Industrial Production,Production & Industry,M,Index 2017=100,FRED
+UMCSENT,Consumer Sentiment (UM),Consumption,M,Index 1966:Q1=100,FRED
+RSXFS,Retail Sales (ex. Food Services),Consumption,M,Mil. $,FRED
+WHLSLRIRSA,Wholesale Inventory/Sales Ratio,Consumption,M,Ratio,FRED
+ALTSALES,Lightweight Vehicle Sales,Consumption,M,Mil. Units,FRED
+PCESC96,Real PCE (Services),Consumption,M,Bil. Chn. 2017 $,FRED
+PCENDC96,Real PCE (Nondurables),Consumption,M,Bil. Chn. 2017 $,FRED
+PCEDGC96,Real PCE (Durables),Consumption,M,Bil. Chn. 2017 $,FRED
+PCEC96,Real PCE (Overall),Consumption,M,Bil. Chn. 2017 $,FRED
+RSAOMV,Retail Spending - Auto,Retail Sales,M,Mil. $,FRED
+MRTSSM4413USS,Retail Spending - Auto Parts,Retail Sales,M,Mil. $,FRED
+RSFHFS,Retail Spending - Furniture and Home Furnishings,Retail Sales,M,Mil. $,FRED
+RSEAS,Retail Spending - Electronics & Appliances,Retail Sales,M,Mil. $,FRED
+RSBMGESD,Retail Spending - Building Materials & Garden,Retail Sales,M,Mil. $,FRED
+RSDBS,Retail Spending - Food and Beverage Stores,Retail Sales,M,Mil. $,FRED
+RSGCS,Retail Spending - Groceries,Retail Sales,M,Mil. $,FRED
+MRTSSM4453USS,Retail Spending - Alcohol,Retail Sales,M,Mil. $,FRED
+RSHPCS,Retail Spending - Health & Personal Care,Retail Sales,M,Mil. $,FRED
+RSGASS,Retail Spending - Gasoline,Retail Sales,M,Mil. $,FRED
+RSCCAS,Retail Spending - Clothing,Retail Sales,M,Mil. $,FRED
+MRTSSM4481USS,Retail Spending - Clothing Stores (ex. Accessories),Retail Sales,M,Mil. $,FRED
+MRTSSM44812USS,Retail Spending - Women's Clothing,Retail Sales,M,Mil. $,FRED
+MRTSSM44814USN,Retail Spending - Family Clothing (NSA),Retail Sales,M,Mil. $,FRED
+MRTSSM4482USS,Retail Spending - Shoes,Retail Sales,M,Mil. $,FRED
+RSSGHBMS,"Retail Spending - Sporting Goods, Hobby, Musical Instrument & Book Stores",Retail Sales,M,Mil. $,FRED
+SM4522USS,Retail Spending - Department Stores,Retail Sales,M,Mil. $,FRED
+RSGMS,Retail Spending - General Merchandise,Retail Sales,M,Mil. $,FRED
+RSMSR,Retail Spending - Misc. Retailers,Retail Sales,M,Mil. $,FRED
+RSNSR,Retail Spending - Nonstore Retailers,Retail Sales,M,Mil. $,FRED
+RSFSDP,Retail Spending - Food Services & Drinking Places,Retail Sales,M,Mil. $,FRED
+DRSFRMACBS,Mortgage Delinquency,Income & Debt,Q,%,FRED
+DRCCLACBS,Credit Card Delinquency,Income & Debt,Q,%,FRED
+DRCLACBS,Consumer Loans Delinquency,Income & Debt,Q,%,FRED
+DRBLACBS,C&I Loans Delinquency,Income & Debt,Q,%,FRED
+PSAVERT,Savings Rate,Income & Debt,M,%,FRED
+DSPIC96,Real Disposable Income,Income & Debt,M,Bil. Chn. 2017 $,FRED
+RPI,Real Personal Income,Income & Debt,M,Bil. Chn. 2017 $,FRED
+W875RX1,Real Personal Income (Ex. Transfers),Income & Debt,M,Bil. Chn. 2017 $,FRED
+TASACBW027SBOG,All Commercial Banks - Treasury and Agency Securities,Commercial Bank Assets,W,Bil. U.S. $,FRED
+OSEACBW027SBOG,All Commercial Banks - Other Securities,Commercial Bank Assets,W,Bil. U.S. $,FRED
+TOTCI,All Commercial Banks - C&I Loans,Commercial Bank Assets,W,Bil. U.S. $,FRED
+RELACBW027SBOG,All Commercial Banks - Real Estate Loans,Commercial Bank Assets,W,Bil. U.S. $,FRED
+CLSACBW027SBOG,All Commercial Banks - Consumer Loans,Commercial Bank Assets,W,Bil. U.S. $,FRED
+AOLACBW027SBOG,All Commercial Banks - All Other Loans and Leases,Commercial Bank Assets,W,Bil. U.S. $,FRED
+CASACBW027SBOG,All Commercial Banks - Cash Assets,Commercial Bank Assets,W,Bil. U.S. $,FRED
+H8B3092NCBA,All Commercial Banks - Fed Funds Sold and Reverse RPs,Commercial Bank Assets,W,Mil. U.S. $,FRED
+LCBACBW027SBOG,All Commercial Banks - Loans to Commercial Banks,Commercial Bank Assets,W,Bil. U.S. $,FRED
+H8B3053NCBA,All Commercial Banks - Other Assets (including trading),Commercial Bank Assets,W,Mil. U.S. $,FRED
+RRVRUSQ156N,Rental Vacancy Rate,Housing,Q,%,FRED
+RHVRUSQ156N,Home Vacancy Rate,Housing,Q,%,FRED
+RSAHORUSQ156S,Home Ownership Rate,Housing,Q,%,FRED
+CSUSHPISA,Case-Shiller U.S. National Home Price Index,Housing,M,Index Jan 2000=100,FRED
+EXHOSLUSM495S,Existing Home Sales,Housing,M,Number of Units,FRED
+HSN1F,New Home Sales,Housing,M,Thous.,FRED
+PRRESCONS,Private Construction Spending (Residential),Housing,M,Mil. $,FRED
+PNRESCONS,Private Construction Spending (Non-Residential),Housing,M,Mil. $,FRED
+TLPRVCONS,Private Construction Spending,Housing,M,Mil. $,FRED
+TLRESCONS,Construction Spending (Residential),Housing,M,Mil. $,FRED
+TLNRESCONS,Construction Spending (Non-Residential),Housing,M,Mil. $,FRED
+TTLCONS,Construction Spending,Housing,M,Mil. $,FRED
+PERMIT,Building Permits,Housing,M,Thous. of Units,FRED
+COMPUTSA,Housing Completions,Housing,M,Thous. of Units,FRED
+HOUST,Housing Starts,Housing,M,Thous. of Units,FRED
+WEI,Weekly Economic Index (Dallas Fed),Financial Conditions & Activity,W,Index,FRED
+STLFSI4,St. Louis Fed Financial Stress Index,Financial Conditions & Activity,W,Index,FRED

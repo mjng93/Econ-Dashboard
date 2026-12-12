@@ -5,9 +5,10 @@ One place for the public U.S. economic and market data that executives and econo
 stocks (Yahoo Finance), and Zillow home values for the 35 largest metros.
 
 Three pages:
-- **🏠 Home**: headline KPI tiles (latest value, change, sparkline, 10-year percentile) and what was released this week
+- **🏠 Home**: an AI summary of where things stand (2-3 paragraphs), headline KPI tiles (latest value, change,
+  sparkline, 10-year percentile) and what was released this week
 - **🔎 Deep Dive**: one section at a time (Growth, Labor, Inflation, Consumer, Business, Rates & Credit, Markets,
-  Housing); each row is a chart (with recession shading) next to a headline table
+  Housing), each opening with a one-paragraph AI summary; each row is a chart (with recession shading) next to a headline table
 - **🧪 Explorer**: the original sandbox: any series, any transformation, Plot / Summary / Correlations / Table + CSV
 
 v2 is a Python/Streamlit port of the original R Shiny app (2020-21), which is kept unchanged in
@@ -22,24 +23,67 @@ streamlit run app.py
 
 ## Refresh the data
 
-Run [`notebooks/01_data_pull.ipynb`](notebooks/01_data_pull.ipynb) top to bottom (~5 min). It pulls every series in
-`series_catalog.csv` (FRED + Yahoo Finance) and the Zillow metro file, checks freshness and Yahoo vs FRED's S&P 500,
-and writes `data/econ_data.parquet` plus `data/releases.parquet` (FRED's last-updated date per series, for Home).
-The FRED API key is read from `~/.config/econ/fred_key` (one line, no quotes).
+**Scheduled:** `refresh.py` runs each weekday morning (launchd job below): it pulls every series in
+`series_catalog.csv` (FRED + Yahoo Finance) and the Zillow metro file, writes `data/econ_data.parquet` and
+`data/releases.parquet` (FRED's release date per series), then has Claude write the summaries (`data/summaries.json`).
+A running app picks up the new files on its next page view; no restart needed.
 
-Headless: `cd notebooks && jupyter nbconvert --to notebook --execute --inplace 01_data_pull.ipynb`
+```bash
+python refresh.py                 # everything, now
+python refresh.py --skip-summary  # data only
+python refresh.py --skip-pull     # summaries only, from the saved data
+python refresh.py --dry-run       # pull and print the fact sheet; no Claude call, nothing saved
+```
+
+Guards: the data file is replaced only if the pull is complete (no series lost vs the saved file, no big drop in rows),
+so a source outage leaves the last good data in place. Each run's outcome goes to `data/refresh_status.json`.
+
+**Scheduled refresh (launchd)**, set up like the NBA jobs: every 30 minutes (and on wake) it runs `refresh.py --if-due`,
+which does nothing unless today's run is due: weekdays from 7:00, until one run succeeds, at most 3 tries a day.
+
+```bash
+# install / turn on
+mkdir -p ~/Library/Logs/econ-dashboard
+cp scheduler/com.econ.dashboard-refresh.plist ~/Library/LaunchAgents/
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.econ.dashboard-refresh.plist
+# run now / turn off / logs
+launchctl kickstart gui/$(id -u)/com.econ.dashboard-refresh
+launchctl bootout gui/$(id -u)/com.econ.dashboard-refresh
+tail ~/Library/Logs/econ-dashboard/refresh.log
+```
+
+**Keys** (kept outside the repo): FRED in `~/.config/econ/fred_key`; Anthropic in `~/.config/econ/anthropic_key`
+(or `ANTHROPIC_API_KEY`, or an `ant auth login` profile). One line each, no quotes. Without an Anthropic key the data
+still refreshes and the pages simply leave the summaries out.
+
+**By hand / EDA:** [`notebooks/01_data_pull.ipynb`](notebooks/01_data_pull.ipynb) does the same pull with freshness checks,
+Yahoo vs FRED's S&P 500, the Zillow check and charts.
+
+## AI summaries
+
+[`ai_summary.py`](ai_summary.py) builds a plain-text **fact sheet** from the series on the Deep Dive pages (latest, prior,
+3 months and a year earlier, 10-year percentile; plus the yield curve, sector and stock returns, and this week's releases)
+and asks Claude Opus 5.5 for a headline, 2-3 Home paragraphs and one paragraph per Deep Dive section (JSON output),
+using only numbers from the sheet. After each run, numbers in the text that aren't in the sheet at the precision quoted are
+logged for a look. [`notebooks/03_ai_summaries.ipynb`](notebooks/03_ai_summaries.ipynb) shows the sheet and is the place
+to tune the prompt. One call a day: roughly $0.10. Dated copies are kept in `data/raw/`.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `app.py` | Router: top navigation for the three pages in `app_pages/` |
-| `app_pages/home.py`, `deep_dive.py`, `explorer.py` | The pages. Tiles and panels are plain lists at the top of each file: edit a line to change one |
+| `app_pages/home.py`, `deep_dive.py`, `explorer.py` | The pages |
+| `sections.py` | What Home and Deep Dive show: tiles and panels as plain lists. Edit a line to change one (the AI summaries follow) |
+| `refresh.py` | The daily refresh: pull, checks, release dates, AI summaries |
+| `ai_summary.py` | Fact sheet + Claude call for the summaries |
+| `scheduler/` | The launchd job that runs `refresh.py` each weekday morning |
 | `page_helpers.py` | Shared page pieces: cached data, KPI tiles, chart + table panels, recession shading, colour palette |
 | `econ_helpers.py` | Data pulls, the 10 transforms, summary / headline / correlation tables (shared by pages and notebooks) |
-| `series_catalog.csv` | Every FRED / Yahoo series: id, label, category, frequency, units. **Add a series = add a row**, then rerun notebook 01 |
+| `series_catalog.csv` | Every FRED / Yahoo series: id, label, category, frequency, units. **Add a series = add a row**, then rerun `refresh.py` |
 | `notebooks/01_data_pull.ipynb` | Pull + light EDA + Zillow check vs the 2021 file |
 | `notebooks/02_transforms.ipynb` | Transforms validated against FRED's own calculations; old-bug demos; scratch analysis |
+| `notebooks/03_ai_summaries.ipynb` | The fact sheet, prompt and output of the AI summaries, with a number check |
 | `data/econ_data.parquet` | All series in long format (`series_id, label, category, frequency, units, source, date, value`) |
 
 ## Changes from the R app

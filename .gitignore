@@ -7,3 +7,7 @@ __pycache__/
 .DS_Store
 # dated raw downloads stay local; data/econ_data.parquet is committed so the app runs on a fresh clone
 data/raw/
+# written by every refresh: the AI summaries and run status stay local (dated summary copies go to data/raw/)
+data/summaries.json
+data/refresh_status.json
+data/*.tmp

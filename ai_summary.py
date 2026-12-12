@@ -1,0 +1,234 @@
+"""AI-written summaries of current conditions, for the Home page (2-3 paragraphs) and the top of each
+Deep Dive section (1 paragraph each).
+
+How it works:
+  1. fact_sheet() turns the data into a plain-text sheet: for every series on the Deep Dive pages, the
+     latest reading and its date, the prior reading, 3 months and a year earlier, and its 10-year
+     percentile; plus the yield curve, sector and stock returns, and what was released this week.
+  2. summarize() sends the sheet to Claude (Opus 5.5) with instructions to use only those numbers,
+     and gets back JSON: a one-line headline, the Home paragraphs and one paragraph per section.
+  3. The result is saved to data/summaries.json (a dated copy goes to data/raw/) and the pages show it.
+
+Run by refresh.py after each data pull. The API key is read from ~/.config/econ/anthropic_key
+(like the FRED key), else from ANTHROPIC_API_KEY or an `ant auth login` profile.
+"""
+import json
+from pathlib import Path
+
+import pandas as pd
+
+import econ_helpers as eh
+from sections import DEEP_DIVE
+
+SUMMARY_FILE = eh.DATA_DIR / 'summaries.json'
+MODEL = 'claude-opus-5-5'
+
+TRANSFORM_NOTE = {'levels': 'level', 'diff': 'change from prior period', 'pct': '% change from prior period',
+                  'yoy': '% change YoY', 'ann3m': '3-month annualized % change', 'ytd': '% change YTD'}
+FREQ_NAME = {'D': 'daily', 'W': 'weekly', 'M': 'monthly', 'Q': 'quarterly'}
+TENORS = {'DGS1MO': '1m', 'DGS3MO': '3m', 'DGS6MO': '6m', 'DGS1': '1y', 'DGS2': '2y', 'DGS5': '5y',
+          'DGS10': '10y', 'DGS30': '30y'}
+
+
+# ---- 1. The fact sheet ---------------------------------------------------------------------------
+
+def when(date, freq):
+    """How a reading's date is usually quoted: Q3 2026, Nov 2026, or Dec 11, 2026."""
+    if freq == 'Q':
+        return f'Q{date.quarter} {date.year}'
+    if freq == 'M':
+        return f'{date:%b %Y}'
+    return f'{date:%b %d, %Y}'
+
+
+def num(v):
+    return 'n/a' if pd.isna(v) else f'{v:,.2f}'
+
+
+def series_line(df, sid, how, name):
+    """One line per series, e.g.
+    Core CPI [% change YoY, monthly] Nov 2026: 2.95 | prior 3.01 | 3m ago 3.10 | 1y ago 3.30 | 10y pctile 70"""
+    g = df[df['series_id'] == sid]
+    if g.empty:
+        return None
+    #index/z-score panels depend on the chosen window; for the text, YTD and YoY say the same thing
+    if how in ('index', 'z'):
+        return '\n'.join(filter(None, [series_line(df, sid, 'ytd', name), series_line(df, sid, 'yoy', name)]))
+    freq, units = g['frequency'].iloc[0], g['units'].iloc[0]
+    s = eh.transform(g, how).set_index('date')['value'].dropna()
+    if len(s) < 2:
+        return None
+    last = s.index[-1]
+    back = lambda months: num(s.asof(last - pd.DateOffset(months=months)))
+    note = TRANSFORM_NOTE[how] + (f' ({units})' if how in ('levels', 'diff') else '')
+    parts = [f'- {name} [{note}, {FREQ_NAME[freq]}] {when(last, freq)}: {num(s.iloc[-1])}', f'prior {num(s.iloc[-2])}']
+    if how == 'ytd':  # a YTD figure from 3 or 12 months ago isn't comparable; the YoY line covers that
+        return ' | '.join(parts)
+    if freq != 'Q':   # for quarterly data, 3 months ago is just the prior reading
+        parts.append(f'3m ago {back(3)}')
+    parts.append(f'1y ago {back(12)}')
+    #percentile within the last 10 years; say so when the source shares less history than that (e.g. ICE spreads)
+    last10 = s[s.index > last - pd.DateOffset(years=10)]
+    years = (last - last10.index[0]).days / 365.25
+    pctile = (last10 <= s.iloc[-1]).mean() * 100
+    parts.append(f'10y pctile {pctile:.0f}' if years > 9.5 else
+                 f'pctile {pctile:.0f} (only {years:.0f} years of history)' if years >= 2 else 'too little history for a percentile')
+    return ' | '.join(parts)
+
+
+def yield_curve_lines(df):
+    curve = df[df['series_id'].isin(TENORS)].pivot_table(index='date', columns='series_id', values='value')[list(TENORS)].dropna()
+    today = curve.iloc[-1]
+    year_ago = curve.loc[:curve.index[-1] - pd.DateOffset(years=1)].iloc[-1]
+    return [f'- Treasury yield curve, {curve.index[-1]:%b %d, %Y} (1 year earlier in brackets): ' +
+            ', '.join(f'{TENORS[t]} {today[t]:.2f}% [{year_ago[t]:.2f}%]' for t in TENORS)]
+
+
+def returns_lines(df, category, strip=''):
+    """YTD and 1-year % returns for every series in a category (sector ETFs, stocks)."""
+    g = df[df['category'] == category]
+    ytd = eh.transform(g, 'ytd').sort_values('date').groupby('label')['value'].last()
+    yoy = eh.transform(g, 'yoy').sort_values('date').groupby('label')['value'].last()
+    t = pd.DataFrame({'ytd': ytd, 'yoy': yoy}).sort_values('ytd', ascending=False)
+    return [f'- {label.replace(strip, "")}: YTD {r.ytd:+.1f}%, 1-yr {r.yoy:+.1f}%' for label, r in t.iterrows()]
+
+
+def fact_sheet(df, releases=None, today=None):
+    """Everything the summaries may draw on, as text. Every number Claude quotes should be in here."""
+    today = pd.Timestamp(today or pd.Timestamp.today()).normalize()
+    out = [f'# Fact sheet: U.S. economy and markets, as of {today:%A %B %d, %Y}',
+           'Each line: series [measure, frequency] date of latest reading: latest | prior reading | about 3 months '
+           'earlier | about 1 year earlier | percentile of the latest reading within the last 10 years (100 = highest).']
+    if releases is not None and len(releases):
+        on_pages = {sid for panels in DEEP_DIVE.values() for p in panels if not isinstance(p, str) for sid, *_ in p[2]}
+        week = releases[(releases['released'] >= today - pd.Timedelta(days=7)) & releases['series_id'].isin(on_pages)]
+        week = week.sort_values('released', ascending=False)
+        if len(week):
+            out += ['', '## Released in the last 7 days'] + [
+                f'- {r.label} ({when(r.latest_date, r.frequency)} data, released {r.released:%a %b %d})' for r in week.itertuples()]
+    custom = {'yield_curve': lambda: yield_curve_lines(df),
+              'sectors': lambda: ['- S&P 500 sector ETFs (and homebuilders):'] + returns_lines(df, 'Markets - Sectors (ETFs)', 'Sector: '),
+              'stocks': lambda: ['- Large stocks:'] + returns_lines(df, 'Markets - Stocks')}
+    for section, panels in DEEP_DIVE.items():
+        out += ['', f'## {section}']
+        for panel in panels:
+            if isinstance(panel, str):
+                out += ['', f'### {panel.replace("_", " ").title()}'] + custom[panel]()
+                continue
+            title, caption, series, *_ = panel
+            out += ['', f'### {title}', f'({caption})']
+            out += [line for sid, how, name in series if (line := series_line(df, sid, how, name))]
+    return '\n'.join(out)
+
+
+# ---- 2. The Claude call --------------------------------------------------------------------------
+
+SYSTEM = """You write the daily "where things stand" summaries for an economic dashboard read by business
+executives and economists (think a Fed or Brookings briefing, or a good markets newsletter).
+
+Rules:
+- Use only the numbers in the fact sheet. Never bring in figures, events or forecasts from memory. If the
+  sheet doesn't support a claim, leave it out.
+- Quote numbers the way the dashboard shows them, with the period (e.g. "core PCE rose 2.8% in the year to
+  October", "payrolls added 64K jobs in November"). Round sensibly; one decimal for most rates.
+- Lead with what matters and what changed: the latest releases, turning points, readings at 10-year highs or
+  lows (percentile near 0 or 100), and gaps between related measures (e.g. 3-month vs YoY inflation, GDPNow
+  vs last quarter). Say when data are stale (e.g. a quarterly series last read two quarters ago).
+- Interpret like an economist: what the numbers mean together for growth, the labor market, inflation, the
+  Fed and financial conditions. Be balanced and plain-spoken; no hype, no investment advice, no predictions
+  beyond what indicators themselves imply (e.g. the GDPNow estimate, or an inverted curve's historical record).
+- Plain prose, no bullet points, headers or markdown. Spell out abbreviations once if not common.
+
+Output:
+- headline: one sentence (at most 25 words) capturing the overall picture.
+- home: 2 to 3 paragraphs (250-350 words in total) on the overall picture: growth and labor, then inflation
+  and the Fed, then markets, credit and housing.
+- sections: one paragraph (3-5 sentences, under 110 words) per Deep Dive section, focused on that section's
+  panels and complementing (not repeating) the home summary."""
+
+
+def output_schema():
+    props = {name: {'type': 'string'} for name in DEEP_DIVE}
+    return {'type': 'object',
+            'properties': {'headline': {'type': 'string'},
+                           'home': {'type': 'array', 'items': {'type': 'string'}},
+                           'sections': {'type': 'object', 'properties': props, 'required': list(DEEP_DIVE),
+                                        'additionalProperties': False}},
+            'required': ['headline', 'home', 'sections'], 'additionalProperties': False}
+
+
+def have_key():
+    """Is there an Anthropic credential to use? (key file, env var, or an `ant auth login` profile)"""
+    import os
+    return ((Path.home() / '.config' / 'econ' / 'anthropic_key').exists() or bool(os.environ.get('ANTHROPIC_API_KEY'))
+            or (Path.home() / '.config' / 'anthropic').exists())
+
+
+def anthropic_client():
+    import anthropic
+    key_file = Path.home() / '.config' / 'econ' / 'anthropic_key'
+    if key_file.exists():
+        return anthropic.Anthropic(api_key=key_file.read_text().strip())
+    return anthropic.Anthropic()  # ANTHROPIC_API_KEY or an `ant auth login` profile
+
+
+def summarize(sheet, client=None, model=MODEL):
+    """Send the fact sheet to Claude; returns the summaries as a dict, plus model and token usage."""
+    client = client or anthropic_client()
+    response = client.beta.messages.create(
+        model=model,
+        max_tokens=16000,
+        system=SYSTEM,
+        messages=[{'role': 'user', 'content': sheet + '\n\nWrite the summaries from this fact sheet.'}],
+        output_config={'effort': 'high', 'format': {'type': 'json_schema', 'schema': output_schema()}},
+        #if Opus declines (rare; safety classifiers), the API re-runs the request on its recommended fallback
+        betas=['server-side-fallback-2026-07-01'],
+        fallbacks='default',
+    )
+    if response.stop_reason == 'refusal':
+        raise RuntimeError(f'Claude declined the request: {response.stop_details}')
+    if response.stop_reason == 'max_tokens':
+        raise RuntimeError('Claude ran out of output tokens before finishing')
+    text = next(b.text for b in response.content if b.type == 'text')
+    result = json.loads(text)
+    result['model'] = response.model
+    result['usage'] = {'input_tokens': response.usage.input_tokens, 'output_tokens': response.usage.output_tokens}
+    return result
+
+
+def unmatched_numbers(result, sheet):
+    """Numbers in the summaries that aren't in the fact sheet at the precision quoted: a quick check for
+    figures Claude didn't take from the data. Differences it works out itself (e.g. "up 0.4 points") and
+    unit changes (64K vs 64.00) show up here too, so read the list as "check these", not "wrong"."""
+    import re
+    pattern = r'-?\d[\d,]*\.?\d*'
+    sheet_nums = {float(x.replace(',', '')) for x in re.findall(pattern, sheet)}
+    texts = [result['headline'], *result['home'], *result['sections'].values()]
+    flagged = []
+    for x in re.findall(pattern, ' '.join(texts)):
+        x = x.rstrip('.,')
+        v = float(x.replace(',', ''))
+        if 1900 <= v <= 2100 or (v.is_integer() and abs(v) <= 12):  # years, and small counts like "3 months"
+            continue
+        decimals = len(x.split('.')[1]) if '.' in x else 0
+        if not any(round(abs(y), decimals) == abs(v) for y in sheet_nums):
+            flagged.append(x)
+    return sorted(set(flagged))
+
+
+# ---- 3. Save / load ------------------------------------------------------------------------------
+
+def save(result, data_as_of):
+    result = {**result, 'generated_at': pd.Timestamp.now().floor('s').isoformat(),
+              'data_as_of': pd.Timestamp(data_as_of).strftime('%Y-%m-%d')}
+    text = json.dumps(result, indent=2)
+    (eh.DATA_DIR / 'raw').mkdir(exist_ok=True)
+    (eh.DATA_DIR / 'raw' / f'summaries_{pd.Timestamp.today():%Y-%m-%d}.json').write_text(text)
+    tmp = SUMMARY_FILE.with_suffix('.tmp')
+    tmp.write_text(text)
+    tmp.replace(SUMMARY_FILE)  # swap in whole, so the app never reads a half-written file
+    return result
+
+
+def load():
+    return json.loads(SUMMARY_FILE.read_text()) if SUMMARY_FILE.exists() else None

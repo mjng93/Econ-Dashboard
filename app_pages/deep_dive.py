@@ -8,136 +8,14 @@ import streamlit as st
 
 import econ_helpers as eh
 import page_helpers as ph
+from sections import DEEP_DIVE
 
 st.title('🔎 Deep Dive')
-
-PCT = '{:.1f}%'
-SECTIONS = {
-    'Growth': [
-        ('Real GDP growth', 'Quarterly growth at an annual rate (the headline number), with the Atlanta Fed GDPNow '
-         'estimate for the quarter in progress.',
-         [('A191RL1Q225SBEA', 'levels', 'Real GDP (QoQ ann.)'), ('GDPNOW', 'levels', 'GDPNow'), ('GDPC1', 'yoy', 'Real GDP (YoY)')],
-         PCT, '%', dict(kind='bar_first')),
-        ('Where growth comes from', 'Year-over-year growth of the main GDP components.',
-         [('PCEC96', 'yoy', 'Real consumer spending'), ('GPDIC1', 'yoy', 'Real private investment'),
-          ('PNFIC1', 'yoy', 'Business fixed investment'), ('GCEC1', 'yoy', 'Government')], PCT, 'YoY %', {}),
-        ('Productivity and profits', 'Output per hour drives wages without inflation; profits drive hiring and capex.',
-         [('OPHNFB', 'yoy', 'Labor productivity'), ('CP', 'yoy', 'Corporate profits')], PCT, 'YoY %', {}),
-    ],
-    'Labor': [
-        ('Payroll gains', 'Monthly change in nonfarm payrolls (thousands of jobs), the headline of the jobs report.',
-         [('PAYEMS', 'diff', 'Payrolls (monthly chg.)')], '{:+,.0f}K', 'Thousands', dict(kind='bar')),
-        ('Unemployment and the Sahm rule', 'The Sahm rule flags a recession when the 3-month average unemployment rate '
-         'rises 0.5 points above its low of the past year.',
-         [('UNRATE', 'levels', 'Unemployment (U-3)'), ('U6RATE', 'levels', 'Underemployment (U-6)'),
-          ('SAHMREALTIME', 'levels', 'Sahm rule indicator')], PCT, '%', dict(ref={'Sahm trigger 0.5': 0.5})),
-        ('Jobless claims', 'Weekly, so the earliest read on layoffs (initial) and how hard it is to find work (continued).',
-         [('ICSA', 'levels', 'Initial claims'), ('IC4WSA', 'levels', 'Initial claims (4-wk avg)')], '{:,.0f}', 'Claims', {}),
-        ('Labor demand', 'Job openings (thousands) from JOLTS; quits and prime-age employment are below in the table.',
-         [('JTSJOL', 'levels', 'Job openings')], '{:,.0f}K', 'Thousands', {}),
-        ('Participation', 'Prime-age (25-54) rates avoid the drag from retirements.',
-         [('LNS12300060', 'levels', 'Prime-age employment rate'), ('LNS11300060', 'levels', 'Prime-age participation'),
-          ('CIVPART', 'levels', 'Participation (all 16+)')], PCT, '%', {}),
-        ('Wages', 'Wage growth vs inflation sets real income; ECI is the Fed\'s preferred cost measure.',
-         [('CES0500000003', 'yoy', 'Avg. hourly earnings'), ('ECIALLCIV', 'yoy', 'Employment Cost Index'),
-          ('JTSQUR', 'levels', 'Quits rate')], PCT, 'YoY %', {}),
-    ],
-    'Inflation': [
-        ('Headline vs core', 'Year-over-year inflation. The Fed targets 2% on PCE prices.',
-         [('CPIAUCSL', 'yoy', 'CPI'), ('CPILFESL', 'yoy', 'Core CPI'), ('PCEPI', 'yoy', 'PCE prices'),
-          ('PCEPILFE', 'yoy', 'Core PCE')], PCT, 'YoY %', dict(ref={'2% target': 2})),
-        ('Momentum', '3-month annualized rates show turns before year-over-year does. "Supercore" is services less '
-         'shelter, which the Fed watches for wage-driven inflation.',
-         [('CPILFESL', 'ann3m', 'Core CPI'), ('PCEPILFE', 'ann3m', 'Core PCE'),
-          ('CUSR0000SASL2RS', 'ann3m', 'Supercore CPI')], PCT, '3-mo ann. %', dict(ref={'2% target': 2})),
-        ('Shelter', 'The largest CPI component; market rents lead the official measure by about a year.',
-         [('CUSR0000SAH1', 'yoy', 'CPI shelter'), ('CUSR0000SEHA', 'yoy', 'CPI rent'), ('ZHVI_United_States', 'yoy', 'Home values (Zillow)')],
-         PCT, 'YoY %', {}),
-        ('Expectations', 'Households (Michigan, 1-year) and markets (breakevens, 5y5y forward).',
-         [('MICH', 'levels', '1-year (households)'), ('T10YIE', 'levels', '10-year breakeven'),
-          ('T5YIFR', 'levels', '5y5y forward')], '{:.2f}%', '%', dict(ref={'2% target': 2})),
-        ('Pipeline', 'Producer prices for final demand, an early read on consumer prices.',
-         [('PPIFIS', 'yoy', 'PPI final demand')], PCT, 'YoY %', {}),
-    ],
-    'Consumer': [
-        ('Real spending', 'Inflation-adjusted consumer spending, about two-thirds of GDP.',
-         [('PCEC96', 'yoy', 'Total'), ('PCEDGC96', 'yoy', 'Durable goods'), ('PCENDC96', 'yoy', 'Nondurable goods'),
-          ('PCESC96', 'yoy', 'Services')], PCT, 'YoY %', {}),
-        ('Retail sales and e-commerce', 'Nominal retail sales; nonstore is mostly online.',
-         [('RSXFS', 'yoy', 'Retail sales (ex. food services)'), ('RSNSR', 'yoy', 'Nonstore retailers'),
-          ('RSFSDP', 'yoy', 'Restaurants & bars'), ('RRSFS', 'yoy', 'Real retail & food services')], PCT, 'YoY %', {}),
-        ('E-commerce share', 'Share of retail sales made online (quarterly).',
-         [('ECOMPCTSA', 'levels', 'E-commerce share')], PCT, '% of retail', {}),
-        ('Income and saving', 'Real income growth and the cushion households hold.',
-         [('DSPIC96', 'yoy', 'Real disposable income'), ('W875RX1', 'yoy', 'Real income ex. transfers'),
-          ('PSAVERT', 'levels', 'Saving rate')], PCT, '%', {}),
-        ('Sentiment', 'University of Michigan consumer sentiment.', [('UMCSENT', 'levels', 'Consumer sentiment')], '{:.1f}', 'Index', {}),
-        ('Credit stress', 'Delinquency rates at commercial banks (quarterly).',
-         [('DRCCLACBS', 'levels', 'Credit cards'), ('DRCLACBS', 'levels', 'Consumer loans'),
-          ('DRSFRMACBS', 'levels', 'Mortgages')], '{:.2f}%', '%', {}),
-    ],
-    'Business': [
-        ('Production', 'Industrial production and the capital-goods cycle (core = nondefense ex. aircraft).',
-         [('INDPRO', 'yoy', 'Industrial production'), ('NEWORDER', 'yoy', 'Core capex orders'),
-          ('ANXAVS', 'yoy', 'Core capex shipments')], PCT, 'YoY %', {}),
-        ('Orders momentum', '3-month annualized growth in orders, the usual way capex momentum is quoted.',
-         [('NEWORDER', 'ann3m', 'Core capex orders'), ('DGORDER', 'ann3m', 'Durable goods orders')], PCT, '3-mo ann. %', {}),
-        ('Weekly activity', 'Dallas Fed Weekly Economic Index: scaled to 4-quarter GDP growth.',
-         [('WEI', 'levels', 'Weekly Economic Index')], '{:.2f}', 'Index', {}),
-        ('Inventories', 'Inventory-to-sales ratio for wholesalers; rising ratios can signal slowing demand.',
-         [('WHLSLRIRSA', 'levels', 'Wholesale inventories / sales')], '{:.2f}', 'Ratio', {}),
-    ],
-    'Rates & Credit': [
-        'yield_curve',
-        ('Policy rate and Treasuries', 'The Fed sets the overnight rate; markets set the rest.',
-         [('DFEDTARU', 'levels', 'Fed funds (upper)'), ('DGS2', 'levels', '2-year'), ('DGS10', 'levels', '10-year'),
-          ('DGS30', 'levels', '30-year')], '{:.2f}%', '%', {}),
-        ('Curve spreads', 'Inversions (below zero) have preceded every recession since the 1970s, with long and variable lags.',
-         [('T10Y2Y', 'levels', '10y - 2y'), ('T10Y3M', 'levels', '10y - 3m')], '{:.2f}%', '% pts', {}),
-        ('Real yields and term premium', 'TIPS yield (rate after expected inflation) and the NY Fed ACM term premium.',
-         [('DFII10', 'levels', '10-year real yield'), ('THREEFYTP10', 'levels', '10-year term premium')], '{:.2f}%', '%', {}),
-        ('Credit spreads', 'Extra yield over Treasuries (ICE BofA; FRED only shares the last 3 years).',
-         [('BAMLH0A0HYM2', 'levels', 'High yield'), ('BAMLC0A4CBBB', 'levels', 'BBB'),
-          ('BAMLC0A0CM', 'levels', 'Investment grade')], '{:.2f}%', '% pts', {}),
-        ('Corporate yields (long history)', "Moody's seasoned Aaa and Baa yields vs the 10-year Treasury.",
-         [('DAAA', 'levels', 'Aaa'), ('DBAA', 'levels', 'Baa'), ('DGS10', 'levels', '10-year Treasury')], '{:.2f}%', '%', {}),
-        ('Financial conditions', 'Above zero = tighter than average (both indexes).',
-         [('NFCI', 'levels', 'Chicago Fed NFCI'), ('STLFSI4', 'levels', 'St. Louis Fed stress')], '{:.2f}', 'Index', {}),
-        ('Fed balance sheet and money', 'Quantitative tightening shows up as a shrinking balance sheet.',
-         [('WALCL', 'yoy', 'Fed total assets'), ('M2SL', 'yoy', 'M2')], PCT, 'YoY %', {}),
-    ],
-    'Markets': [
-        ('Equity indexes', 'Indexed to 100 at the start of the selected period.',
-         [('^GSPC', 'index', 'S&P 500'), ('NASDAQ100', 'index', 'Nasdaq 100'), ('^RUT', 'index', 'Russell 2000'),
-          ('VEU', 'index', 'International ex-US')], '{:.1f}', 'Index (start = 100)', {}),
-        'sectors',
-        'stocks',
-        ('Volatility', 'The VIX: expected S&P 500 volatility over the next 30 days.',
-         [('VIXCLS', 'levels', 'VIX')], '{:.1f}', 'Index', dict(ref={'Long-run avg ~20': 20})),
-        ('Dollar, oil, gold and bitcoin', 'Indexed to 100 at the start of the selected period.',
-         [('DTWEXBGS', 'index', 'Dollar (broad)'), ('DCOILWTICO', 'index', 'Oil (WTI)'), ('GC=F', 'index', 'Gold'),
-          ('CBBTCUSD', 'index', 'Bitcoin')], '{:.1f}', 'Index (start = 100)', {}),
-    ],
-    'Housing': [
-        ('Mortgage rates', 'Freddie Mac 30- and 15-year averages vs the 10-year Treasury.',
-         [('MORTGAGE30US', 'levels', '30-year fixed'), ('MORTGAGE15US', 'levels', '15-year fixed'),
-          ('DGS10', 'levels', '10-year Treasury')], '{:.2f}%', '%', {}),
-        ('Construction and new-home sales', 'Thousands of units at an annual rate.',
-         [('HOUST', 'levels', 'Housing starts'), ('PERMIT', 'levels', 'Building permits'),
-          ('COMPUTSA', 'levels', 'Completions'), ('HSN1F', 'levels', 'New home sales')], '{:,.0f}K', 'Thousands (ann. rate)', {}),
-        ('Existing home sales', 'Annual rate. FRED now shares only the last 12 months of this NAR series, so there is no longer history.',
-         [('EXHOSLUSM495S', 'levels', 'Existing home sales')], '{:,.0f}', 'Annual rate', {}),
-        ('Prices', 'Home price growth: Case-Shiller (lags ~2 months) and Zillow.',
-         [('CSUSHPISA', 'yoy', 'Case-Shiller national'), ('ZHVI_United_States', 'yoy', 'Zillow (U.S.)')], PCT, 'YoY %', {}),
-        ('Supply', "Active listings (YoY) and months' supply of new homes.",
-         [('ACTLISCOUUS', 'yoy', 'Active listings (YoY %)'), ('MSACSR', 'levels', "New homes: months' supply")], '{:.1f}', '', {}),
-    ],
-}
 
 # --- controls -----------------------------------------------------------------------------------
 c1, c2 = st.columns([3, 2])
 with c1:
-    section = st.segmented_control('Section', list(SECTIONS), default='Growth', label_visibility='collapsed') or 'Growth'
+    section = st.segmented_control('Section', list(DEEP_DIVE), default='Growth', label_visibility='collapsed') or 'Growth'
 with c2:
     span = st.segmented_control('Period', ['1Y', '2Y', '5Y', '10Y', 'Since 2000', 'Max'], default='5Y',
                                 label_visibility='collapsed') or '5Y'
@@ -146,6 +24,10 @@ start = {'1Y': end - pd.DateOffset(years=1), '2Y': end - pd.DateOffset(years=2),
          '10Y': end - pd.DateOffset(years=10), 'Since 2000': pd.Timestamp('2000-01-01'), 'Max': pd.Timestamp('1947-01-01')}[span]
 st.caption('Grey bands are NBER recessions. Tables: the latest reading, the one before, a year earlier, and where the '
            'latest ranks vs the last 10 years. ' + ph.data_pulled() + '.')
+
+summary = ph.load_summary()
+if summary and summary['sections'].get(section):
+    ph.summary_box([summary['sections'][section]], summary)
 
 
 # --- custom panels --------------------------------------------------------------------------------
@@ -227,7 +109,7 @@ def stocks():
 CUSTOM = {'yield_curve': yield_curve, 'sectors': sectors, 'stocks': stocks}
 
 # --- render the section --------------------------------------------------------------------------
-for item in SECTIONS[section]:
+for item in DEEP_DIVE[section]:
     if isinstance(item, str):
         CUSTOM[item]()
     else:

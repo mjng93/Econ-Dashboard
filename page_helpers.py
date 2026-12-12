@@ -6,6 +6,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
+import ai_summary as ai
 import econ_helpers as eh
 
 FREQ_NAME = {'D': 'daily', 'W': 'weekly', 'M': 'monthly', 'Q': 'quarterly'}
@@ -61,6 +62,41 @@ def recession_spans():
     starts = rec.index[flag & ~flag.shift(1, fill_value=False)]
     ends = rec.index[flag & ~flag.shift(-1, fill_value=False)] + pd.offsets.MonthEnd(1)
     return list(zip(starts, ends))
+
+
+@st.cache_resource
+def _seen_files():
+    return {'stamp': None}  # shared by every session of the running app
+
+
+def reload_if_refreshed():
+    """The scheduled refresh replaces the data files while the app runs. When their timestamps change,
+    drop every cached copy so all pages read the new data (called once per page view, from app.py)."""
+    stamp = tuple(f.stat().st_mtime if f.exists() else 0 for f in [eh.DATA_FILE, eh.RELEASES_FILE, ai.SUMMARY_FILE])
+    seen = _seen_files()
+    if seen['stamp'] not in (None, stamp):
+        st.cache_data.clear()
+    seen['stamp'] = stamp
+
+
+@st.cache_data
+def load_summary():
+    return ai.load()
+
+
+def summary_box(paragraphs, s, headline=None):
+    """AI summary in a bordered box, with who wrote it and when. ($ and ~ escaped: Streamlit would read
+    them as math and strikethrough.)"""
+    clean = lambda t: t.replace('$', r'\$').replace('~', r'\~')
+    with st.container(border=True):
+        if headline:
+            st.markdown(f'#### 🧭 {clean(headline)}')
+        for p in paragraphs:
+            st.markdown(clean(p))
+        written = pd.Timestamp(s['generated_at'])
+        model = s['model'].removeprefix('claude-').replace('-', ' ', 1).replace('-', '.').title()  # claude-opus-5-5 -> Opus 5.5
+        st.caption(f"✨ Written by Claude {model} on {written:%b %d} at {written:%-I:%M %p} from the numbers on this "
+                   f"dashboard. AI-generated: check key figures against the charts and tables.")
 
 
 def data_pulled():

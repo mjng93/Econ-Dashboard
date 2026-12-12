@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Econ dashboard daily refresh. Starts refresh.py --if-due every 30 minutes, and when the Mac wakes
+  if a start was missed while it slept. --if-due makes it exit at once unless today's run is due:
+  weekdays from 7:00, until a run succeeds, at most 3 tries a day. So the morning update runs soon
+  after the laptop is opened: pull FRED / Yahoo / Zillow, release dates, then the Claude summaries.
+  Logs: ~/Library/Logs/econ-dashboard/. Outcome of the last run: data/refresh_status.json.
+  Install / remove / run now: see README ("Scheduled refresh").
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.econ.dashboard-refresh</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/Caskroom/miniforge/base/envs/econ/bin/python</string>
+    <string>/Users/Michael/Library/CloudStorage/Dropbox/Files/Projects/econ_data/Econ-Dashboard/refresh.py</string>
+    <string>--if-due</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/Michael/Library/CloudStorage/Dropbox/Files/Projects/econ_data/Econ-Dashboard</string>
+  <key>StartInterval</key><integer>1800</integer>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>/Users/Michael/Library/Logs/econ-dashboard/refresh.log</string>
+  <key>StandardErrorPath</key><string>/Users/Michael/Library/Logs/econ-dashboard/refresh.err.log</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin</string>
+  </dict>
+</dict>
+</plist>

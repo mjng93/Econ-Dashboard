@@ -25,6 +25,15 @@ df_all = load_data()
 series = (df_all.drop_duplicates('series_id')[['series_id', 'label', 'category', 'frequency', 'units', 'source']]
           .set_index('label'))
 FREQ_NAME = {'W': 'weekly', 'M': 'monthly', 'Q': 'quarterly'}
+DEFAULT_SERIES = ['Real PCE (Overall)']
+DEFAULT_START = date(2010, 1, 1)
+
+#wider sidebar, and let picked-series chips show their full name (wrapping) instead of cutting it off
+st.markdown("""<style>
+section[data-testid="stSidebar"] { width: 440px !important; }
+section[data-testid="stSidebar"] span[data-baseweb="tag"] { max-width: 100%; height: auto; }
+section[data-testid="stSidebar"] span[data-baseweb="tag"] span { white-space: normal; overflow: visible; text-overflow: clip; }
+</style>""", unsafe_allow_html=True)
 
 
 # ---- Sidebar: controls -------------------------------------------------------
@@ -34,18 +43,23 @@ with st.sidebar:
 
     chart_type = st.radio('Chart type', ['Line', 'Bar'], horizontal=True)
 
+    #category narrows the list; series already picked stay picked when the category changes
+    category = st.selectbox('Category', ['All categories'] + list(series['category'].unique()))
+    #(Streamlit resets a multiselect when its options change, so the selection is kept in 'chosen')
+    chosen = st.session_state.setdefault('chosen', DEFAULT_SERIES)
+    options = [lab for lab in series.index
+               if category == 'All categories' or series.loc[lab, 'category'] == category or lab in chosen]
     picked = st.multiselect(
-        'Series (type to search)',
-        options=list(series.index),
-        default=['Real PCE (Overall)'],
-        format_func=lambda lab: f'{lab}  ·  {series.loc[lab, "category"]} ({series.loc[lab, "frequency"]})',
+        'Series (type to search)', options=options, default=chosen, key=f'picked_{category}',
+        format_func=lambda lab: f'{lab} ({FREQ_NAME[series.loc[lab, "frequency"]]})',
     )
+    st.session_state['chosen'] = picked
 
     how = st.radio('Data transformation', list(eh.TRANSFORMS),
                    format_func=lambda k: eh.TRANSFORMS[k][0])
 
     max_date = df_all['date'].max().date()
-    date_range = st.date_input('Date range', value=(date(1980, 1, 1), max_date),
+    date_range = st.date_input('Date range', value=(DEFAULT_START, max_date),
                                min_value=date(1900, 1, 1), max_value=max_date)
 
 
@@ -84,6 +98,8 @@ with tab_plot:
     else:
         fig = px.bar(plot_df, x='date', y='value', color='label', barmode='group')
     fig.update_traces(hovertemplate='%{x|%b %d, %Y}<br>%{y:,.2f}')
+    if plot_df['value'].min() <= 0 <= plot_df['value'].max():  # zero line when the chart crosses zero
+        fig.add_hline(y=0, line_width=1, line_color='grey', opacity=0.7)
     fig.update_layout(
         title=eh.TRANSFORMS[how][0], xaxis_title=None, yaxis_title=y_title, legend_title=None,
         legend=dict(orientation='h', yanchor='top', y=-0.12, xanchor='left', x=0),

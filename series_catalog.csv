@@ -209,3 +209,51 @@ ETSY,Etsy (ETSY) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
 W,Wayfair (W) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
 Z,Zillow (Z) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
 UBER,Uber (UBER) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
+JTSJOR,Job Openings Rate (JOLTS),Employment - JOLTS,M,%,FRED
+JTSHIR,Hires Rate (JOLTS),Employment - JOLTS,M,%,FRED
+JTSLDR,Layoffs and Discharges Rate (JOLTS),Employment - JOLTS,M,%,FRED
+JTSHIL,Hires (JOLTS),Employment - JOLTS,M,Level in Thous.,FRED
+JTSQUL,Quits (JOLTS),Employment - JOLTS,M,Level in Thous.,FRED
+JTSLDL,Layoffs and Discharges (JOLTS),Employment - JOLTS,M,Level in Thous.,FRED
+UNEMPLOY,Unemployed Persons,Employment,M,Thous. Persons,FRED
+VU_RATIO,Job Openings per Unemployed Person (V/U),Employment - JOLTS,M,Ratio,Derived
+IHLIDXUS,Job Postings on Indeed,Employment - Indeed,D,Index Feb 1 2020=100,FRED
+IHLIDXNEWUS,New Job Postings on Indeed,Employment - Indeed,D,Index Feb 1 2020=100,FRED
+IHLIDXUSTPSOFTDEVE,Software Development Job Postings on Indeed,Employment - Indeed,D,Index Feb 1 2020=100,FRED
+INDEED_WAGES_US,Posted Wage Growth on Indeed (3-mo avg),Employment - Indeed,M,% YoY,Indeed
+FRBATLWGT3MMAUMHWGO,Atlanta Fed Wage Growth Tracker (3-mo avg),Wages,M,% YoY,FRED
+FRBATLWGT3MMAUMHWGJMJSW,Atlanta Fed Wage Growth Tracker: Job Switchers,Wages,M,% YoY,FRED
+FRBATLWGT3MMAUMHWGJMJST,Atlanta Fed Wage Growth Tracker: Job Stayers,Wages,M,% YoY,FRED
+PRS85006092,Labor Productivity (QoQ ann.),Productivity,Q,% Chg. at Annual Rate,FRED
+DPCERY2Q224SBEA,GDP Contribution: Consumer Spending,GDP - Contributions,Q,pp at annual rate,FRED
+A008RY2Q224SBEA,GDP Contribution: Business Investment,GDP - Contributions,Q,pp at annual rate,FRED
+A011RY2Q224SBEA,GDP Contribution: Residential Investment,GDP - Contributions,Q,pp at annual rate,FRED
+A014RY2Q224SBEA,GDP Contribution: Inventories,GDP - Contributions,Q,pp at annual rate,FRED
+A019RY2Q224SBEA,GDP Contribution: Net Exports,GDP - Contributions,Q,pp at annual rate,FRED
+A822RY2Q224SBEA,GDP Contribution: Government,GDP - Contributions,Q,pp at annual rate,FRED
+VAPGDPAFH,GDP Share: Agriculture,GDP - Industry Shares,Q,% of GDP,FRED
+VAPGDPM,GDP Share: Mining,GDP - Industry Shares,Q,% of GDP,FRED
+VAPGDPU,GDP Share: Utilities,GDP - Industry Shares,Q,% of GDP,FRED
+VAPGDPC,GDP Share: Construction,GDP - Industry Shares,Q,% of GDP,FRED
+VAPGDPMA,GDP Share: Manufacturing,GDP - Industry Shares,Q,% of GDP,FRED
+VAPGDPW,GDP Share: Wholesale Trade,GDP - Industry Shares,Q,% of GDP,FRED
+VAPGDPR,GDP Share: Retail Trade,GDP - Industry Shares,Q,% of GDP,FRED
+VAPGDPT,GDP Share: Transportation and Warehousing,GDP - Industry Shares,Q,% of GDP,FRED
+VAPGDPI,GDP Share: Information,GDP - Industry Shares,Q,% of GDP,FRED
+VAPGDPFIRL,"GDP Share: Finance, Insurance and Real Estate",GDP - Industry Shares,Q,% of GDP,FRED
+VAPGDPPBS,GDP Share: Professional and Business Services,GDP - Industry Shares,Q,% of GDP,FRED
+VAPGDPESHS,"GDP Share: Education, Health Care and Social Assistance",GDP - Industry Shares,Q,% of GDP,FRED
+VAPGDPAERAF,"GDP Share: Arts, Recreation, Accommodation and Food",GDP - Industry Shares,Q,% of GDP,FRED
+VAPGDPOSEG,GDP Share: Other Services,GDP - Industry Shares,Q,% of GDP,FRED
+VAPGDPG,GDP Share: Government,GDP - Industry Shares,Q,% of GDP,FRED
+MANEMP,Employment: Manufacturing,Employment - By Sector,M,Thous. Persons,FRED
+USCONS,Employment: Construction,Employment - By Sector,M,Thous. Persons,FRED
+USMINE,Employment: Mining and Logging,Employment - By Sector,M,Thous. Persons,FRED
+USTPU,"Employment: Trade, Transportation and Utilities",Employment - By Sector,M,Thous. Persons,FRED
+USINFO,Employment: Information,Employment - By Sector,M,Thous. Persons,FRED
+USFIRE,Employment: Financial Activities,Employment - By Sector,M,Thous. Persons,FRED
+USPBS,Employment: Professional and Business Services,Employment - By Sector,M,Thous. Persons,FRED
+USEHS,Employment: Education and Health Services,Employment - By Sector,M,Thous. Persons,FRED
+USLAH,Employment: Leisure and Hospitality,Employment - By Sector,M,Thous. Persons,FRED
+USSERV,Employment: Other Services,Employment - By Sector,M,Thous. Persons,FRED
+USGOVT,Employment: Government,Employment - By Sector,M,Thous. Persons,FRED

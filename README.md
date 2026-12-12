@@ -4,12 +4,17 @@ One place for the public U.S. economic and market data that executives and econo
 (growth, labor, inflation, consumer, business, rates, credit, housing), daily prices for indexes, sector ETFs and ~36
 stocks (Yahoo Finance), and Zillow home values for the 35 largest metros.
 
-Three pages:
+Four pages:
 - **🏠 Home**: an AI summary of where things stand (2-3 paragraphs), headline KPI tiles (latest value, change,
-  sparkline, 10-year percentile) and what was released this week
+  sparkline, 10-year percentile), what was released this week and what's coming up (releases, next FOMC)
 - **🔎 Deep Dive**: one section at a time (Growth, Labor, Inflation, Consumer, Business, Rates & Credit, Markets,
-  Housing), each opening with a one-paragraph AI summary; each row is a chart (with recession shading) next to a headline table
+  Housing), each opening with a one-paragraph AI summary and related research; each row is a chart (with recession
+  shading) next to a headline table. Also: Fed watch (FOMC projections vs the prior meeting, what changed in the
+  statement), revisions (first print vs now for payrolls, GDP, retail sales, industrial production), the NY Fed's
+  recession probability and the Cleveland Fed's inflation nowcast (both as published)
 - **🧪 Explorer**: the original sandbox: any series, any transformation, Plot / Summary / Correlations / Table + CSV
+- **📚 Research**: new papers and analysis from the Fed Board, NY and SF Feds, NBER, Brookings, PIIE and the AEA
+  journals, screened and summarized by Claude, with five picks a week
 
 v2 is a Python/Streamlit port of the original R Shiny app (2020-21), which is kept unchanged in
 [`_archive/legacy_r/`](_archive/legacy_r/) and stays live on shinyapps.io.
@@ -24,8 +29,9 @@ streamlit run app.py
 ## Refresh the data
 
 **Scheduled:** `refresh.py` runs each weekday morning (launchd job below): it pulls every series in
-`series_catalog.csv` (FRED + Yahoo Finance) and the Zillow metro file, writes `data/econ_data.parquet` and
-`data/releases.parquet` (FRED's release date per series), then has Claude write the summaries (`data/summaries.json`).
+`series_catalog.csv` (FRED + Yahoo Finance) and the Zillow metro file, release dates, revisions and the published
+nowcasts, updates the research feed and Fed watch, has Claude write the summaries, then sends the morning email
+(if set up) and uploads to S3 (with `--publish`).
 A running app picks up the new files on its next page view; no restart needed.
 
 ```bash
@@ -59,24 +65,57 @@ still refreshes and the pages simply leave the summaries out.
 **By hand / EDA:** [`notebooks/01_data_pull.ipynb`](notebooks/01_data_pull.ipynb) does the same pull with freshness checks,
 Yahoo vs FRED's S&P 500, the Zillow check and charts.
 
-## AI summaries
+## AI summaries, research, Fed watch
 
 [`ai_summary.py`](ai_summary.py) builds a plain-text **fact sheet** from the series on the Deep Dive pages (latest, prior,
-3 months and a year earlier, 10-year percentile; plus the yield curve, sector and stock returns, and this week's releases)
-and asks Claude Opus 5.5 for a headline, 2-3 Home paragraphs and one paragraph per Deep Dive section (JSON output),
-using only numbers from the sheet. After each run, numbers in the text that aren't in the sheet at the precision quoted are
-logged for a look. [`notebooks/03_ai_summaries.ipynb`](notebooks/03_ai_summaries.ipynb) shows the sheet and is the place
-to tune the prompt. One call a day: roughly $0.10. Dated copies are kept in `data/raw/`.
+3 months and a year earlier, 10-year percentile; plus the yield curve, sector and stock returns, revisions, FOMC
+projections, the published nowcasts and this week's releases) and asks Claude Opus 5.5 for a headline, 2-3 Home
+paragraphs and one paragraph per Deep Dive section (JSON output), using only numbers from the sheet. After each run,
+numbers in the text that aren't in the sheet at the precision quoted are logged for a look.
+[`notebooks/03_ai_summaries.ipynb`](notebooks/03_ai_summaries.ipynb) shows the sheet and is the place to tune the prompt.
+
+[`research.py`](research.py) pulls new items from each source (RSS where there is one; Crossref for NBER and the AEA
+journals; page metadata for SF Fed and PIIE). Claude Sonnet 5.5 screens each new item once (relevant?, importance 1-3,
+two-sentence takeaway, dashboard topics); Opus 5.5 picks five a week. NBER blocks scripts, so its papers come via
+Crossref: a few weeks late and without abstracts.
+
+[`fed_watch.py`](fed_watch.py): FOMC dates (Fed calendar page), SEP medians from FRED (latest vs prior meeting),
+Claude's read of what changed in the latest statement (once per statement), and FRED's release calendar.
+[`revisions.py`](revisions.py): ALFRED vintages. [`nowcasts.py`](nowcasts.py): the NY Fed's published recession
+probability and the Cleveland Fed's inflation nowcast. Our own recession model is exploratory and **not in the app**
+([`notebooks/05_recession_model_exploratory.ipynb`](notebooks/05_recession_model_exploratory.ipynb)).
+
+Claude cost: roughly $0.10-0.20 a day (summaries + ~20-40 new research items + a statement read when there is one).
+
+## Morning email
+
+[`brief_email.py`](brief_email.py): the Home summary, 14 key numbers, last week's releases, what's coming and the research
+picks. Sent once a day after a successful morning run, if `~/.config/econ/email.toml` exists (format in the file's
+docstring; Gmail needs an app password). `python brief_email.py --preview` writes `data/raw/brief_preview.html`.
+A failed scheduled run shows a macOS notification (it retries on the next start, up to 3 times a day).
+
+## Hosting
+
+Same pattern as the NBA site, but fully separate (own bucket, own keys, own app; only the AWS account is shared).
+[`cloud.py`](cloud.py): the scheduled run (`refresh.py --if-due --publish`) uploads the app's data files (~6 MB) to the
+private bucket `s3://econ-dashboard-data/`. The hosted app (Streamlit Community Cloud, from this GitHub repo) downloads
+newer files every 10 minutes with the read-only IAM user `econ-dashboard-reader` (read access to that bucket only).
+
+Its secrets are in `~/.config/econ/streamlit_secrets.toml` (not in the repo): paste that file into the Streamlit Cloud
+app's Settings > Secrets (`ECON_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, optional
+`GA_ID` for Google Analytics). Run locally without those and nothing changes.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `app.py` | Router: top navigation for the three pages in `app_pages/` |
-| `app_pages/home.py`, `deep_dive.py`, `explorer.py` | The pages |
+| `app.py` | Router: top navigation for the four pages in `app_pages/`; cloud sync and analytics on the hosted app |
+| `app_pages/home.py`, `deep_dive.py`, `explorer.py`, `research_page.py` | The pages |
 | `sections.py` | What Home and Deep Dive show: tiles and panels as plain lists. Edit a line to change one (the AI summaries follow) |
 | `refresh.py` | The daily refresh: pull, checks, release dates, AI summaries |
 | `ai_summary.py` | Fact sheet + Claude call for the summaries |
+| `research.py`, `fed_watch.py`, `revisions.py`, `nowcasts.py` | Research feed; FOMC + release calendar; ALFRED revisions; published nowcasts |
+| `brief_email.py`, `cloud.py` | Morning email; S3 upload / download for the hosted app |
 | `scheduler/` | The launchd job that runs `refresh.py` each weekday morning |
 | `page_helpers.py` | Shared page pieces: cached data, KPI tiles, chart + table panels, recession shading, colour palette |
 | `econ_helpers.py` | Data pulls, the 10 transforms, summary / headline / correlation tables (shared by pages and notebooks) |
@@ -84,6 +123,7 @@ to tune the prompt. One call a day: roughly $0.10. Dated copies are kept in `dat
 | `notebooks/01_data_pull.ipynb` | Pull + light EDA + Zillow check vs the 2021 file |
 | `notebooks/02_transforms.ipynb` | Transforms validated against FRED's own calculations; old-bug demos; scratch analysis |
 | `notebooks/03_ai_summaries.ipynb` | The fact sheet, prompt and output of the AI summaries, with a number check |
+| `notebooks/05_recession_model_exploratory.ipynb` | Scratch: NY Fed check and an exploratory recession model (not in the app) |
 | `data/econ_data.parquet` | All series in long format (`series_id, label, category, frequency, units, source, date, value`) |
 
 ## Changes from the R app
@@ -100,6 +140,11 @@ PPI, breakevens, GDPNow, profits, Fed funds/SOFR, the full Treasury curve, real 
 spreads, financial conditions, Fed balance sheet, M2, mortgage rates, listings, VIX, dollar, oil, bitcoin, plus Yahoo
 indexes, sector ETFs, gold and ~36 stocks (sector leaders + the ecom/consumer names from the R stock tab). The 2021-24
 R additions (daily Treasuries, ICE yields, mortgage rates, Michigan expectations) are all carried over.
+
+Labor and structure data (Dec 2026): JOLTS rates (openings, hires, quits, layoffs), V/U ratio (computed: openings /
+unemployed), Indeed job postings (FRED) and posted wages (Hiring Lab's public GitHub file), Atlanta Fed wage tracker
+(overall, job switchers, stayers), GDP contributions by component, BEA GDP shares by industry and BLS payrolls by
+sector (Deep Dive > Economy Mix). Chart rule: changes over a quarter or less are bars, YoY and levels are lines.
 
 Source limits worth knowing: FRED shares only ~3 years of ICE BofA spreads, 10 years of the S&P 500 / Dow (the app uses
 Yahoo for full S&P history) and 12 months of NAR existing-home sales.

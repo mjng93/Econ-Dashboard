@@ -1,6 +1,13 @@
+# the app (local or hosted)
 streamlit==1.68.0
 pandas>=2.2
 pyarrow
 plotly
 requests
+boto3          # hosted app reads the data from S3
+# the morning refresh (refresh.py, on the Mac)
 yfinance
+anthropic      # AI summaries, research tagging, FOMC statement read
+feedparser     # research feeds
+xlrd           # NY Fed recession probability file (.xls)
+openpyxl

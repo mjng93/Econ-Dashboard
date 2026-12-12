@@ -13,6 +13,7 @@ Guards: the data file is only replaced if the pull looks complete (see check_pul
 Yahoo outage leaves yesterday's data in place. Each run's outcome is kept in data/refresh_status.json.
 """
 import argparse
+import sys
 import json
 import time
 import traceback
@@ -21,9 +22,13 @@ from datetime import date, datetime
 import pandas as pd
 
 import ai_summary as ai
+import cloud
+import brief_email as brief
 import econ_helpers as eh
 import fed_watch as fw
 import research as rs
+import revisions as rv
+import nowcasts as nc
 
 STATUS_FILE = eh.DATA_DIR / 'refresh_status.json'
 START_HOUR = 7       # first run of the day from 7:00 (local time)
@@ -94,7 +99,16 @@ def pull_all():
     zillow_raw.to_csv(eh.DATA_DIR / 'raw' / f'zhvi_metro_{date.today():%Y-%m-%d}.csv', index=False)
     log(f'Zillow: {df_zillow.series_id.nunique()} metros')
 
-    df_all = pd.concat([df_fred[COLS], df_yahoo[COLS], df_zillow[COLS]], ignore_index=True)
+    #Indeed posted wages (GitHub file) and series computed from the pulls above (V/U ratio)
+    extra = []
+    try:
+        extra.append(eh.pull_indeed_wages())
+    except Exception as e:
+        failed.append(f'INDEED_WAGES_US: {str(e)[:80]}')
+    extra.append(eh.add_derived(df_fred))
+    df_extra = pd.concat(extra).merge(catalog, on='series_id')
+
+    df_all = pd.concat([df_fred[COLS], df_yahoo[COLS], df_zillow[COLS], df_extra[COLS]], ignore_index=True)
     df_all['pulled_at'] = pd.Timestamp.now().floor('s')
     return df_all, df_fred, failed
 
@@ -166,6 +180,7 @@ def main():
     p.add_argument('--skip-pull', action='store_true')
     p.add_argument('--skip-summary', action='store_true')
     p.add_argument('--skip-research', action='store_true')
+    p.add_argument('--publish', action='store_true', help='after a full run that worked, upload the data to S3 (ECON_S3_BUCKET)')
     p.add_argument('--dry-run', action='store_true', help='print the fact sheet; no Claude call, nothing saved')
     args = p.parse_args()
 
@@ -211,6 +226,26 @@ def main():
             steps['fed_watch'] = f'failed: {e}'[:300]
             ok = False
 
+    #revisions (ALFRED): first print vs latest for payrolls, GDP, retail sales, industrial production
+    if not args.skip_pull and not args.dry_run:
+        try:
+            rv.update(log=log)
+            steps['revisions'] = 'ok'
+        except Exception as e:
+            traceback.print_exc()
+            steps['revisions'] = f'failed: {e}'[:300]
+            ok = False
+
+    #nowcasts (published, no models of ours): NY Fed recession probability, Cleveland Fed inflation nowcast
+    if not args.skip_pull and not args.dry_run:
+        try:
+            nc.update(log=log)
+            steps['nowcasts'] = 'ok'
+        except Exception as e:
+            traceback.print_exc()
+            steps['nowcasts'] = f'failed: {e}'[:300]
+            ok = False
+
     #summaries run even if the pull failed (from the saved data), unless there is nothing new to say.
     #No Anthropic key yet: skip them without failing the run (the pages just leave them out)
     if not args.skip_summary and not args.dry_run and not ai.have_key():
@@ -225,9 +260,39 @@ def main():
             steps['summary'] = f'failed: {e}'[:300]
             ok = False
 
-    if not (args.dry_run or args.skip_pull or args.skip_summary or args.skip_research):  # only a full run counts as the day's run
+    full_run = not (args.dry_run or args.skip_pull or args.skip_summary or args.skip_research)
+    #morning email: once a day, after a full run that worked, if ~/.config/econ/email.toml is set up
+    if full_run and ok and brief.config() and status.get('email_sent') != date.today().isoformat():
+        try:
+            brief.send(*brief.build())
+            status['email_sent'] = date.today().isoformat()
+            steps['email'] = 'sent'
+        except Exception as e:
+            traceback.print_exc()
+            steps['email'] = f'failed: {e}'[:300]
+    #hosted app: upload today's files to S3 (the app checks for new ones every 10 minutes)
+    if args.publish and ok and not args.dry_run:
+        try:
+            cloud.publish(cloud.bucket() or sys.exit('set ECON_S3_BUCKET'), log=log)
+            steps['publish'] = 'ok'
+        except Exception as e:
+            traceback.print_exc()
+            steps['publish'] = f'failed: {e}'[:300]
+            ok = False
+    if full_run:  # only a full run counts as the day's run
         record(status, ok, steps)
     log(f'refresh {"done" if ok else "FAILED"}: {steps}')
+    if not ok and args.if_due:  # scheduled run failed: say so on screen (it retries on the next start, up to 3 a day)
+        failed = ', '.join(k for k, v in steps.items() if str(v).startswith('failed'))
+        notify('Econ dashboard refresh failed', f'{failed}. Log: ~/Library/Logs/econ-dashboard/refresh.log')
+
+
+def notify(title, message):
+    """A macOS notification (like the NBA job's); does nothing elsewhere."""
+    import shutil, subprocess
+    if shutil.which('osascript'):
+        message = message.replace('"', "'")
+        subprocess.run(['osascript', '-e', f'display notification "{message}" with title "{title}"'], check=False)
 
 
 if __name__ == '__main__':

@@ -4,7 +4,8 @@
   Econ dashboard daily refresh. Starts refresh.py --if-due every 30 minutes, and when the Mac wakes
   if a start was missed while it slept. --if-due makes it exit at once unless today's run is due:
   weekdays from 7:00, until a run succeeds, at most 3 tries a day. So the morning update runs soon
-  after the laptop is opened: pull FRED / Yahoo / Zillow, release dates, then the Claude summaries.
+  after the laptop is opened: pull FRED / Yahoo / Zillow, release dates, then the Claude summaries,
+  then upload to the econ dashboard's own S3 bucket for the hosted app (--publish).
   Logs: ~/Library/Logs/econ-dashboard/. Outcome of the last run: data/refresh_status.json.
   Install / remove / run now: see README ("Scheduled refresh").
 -->
@@ -16,6 +17,7 @@
     <string>/opt/homebrew/Caskroom/miniforge/base/envs/econ/bin/python</string>
     <string>/Users/Michael/Library/CloudStorage/Dropbox/Files/Projects/econ_data/Econ-Dashboard/refresh.py</string>
     <string>--if-due</string>
+    <string>--publish</string>
   </array>
   <key>WorkingDirectory</key><string>/Users/Michael/Library/CloudStorage/Dropbox/Files/Projects/econ_data/Econ-Dashboard</string>
   <key>StartInterval</key><integer>1800</integer>
@@ -25,6 +27,7 @@
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key><string>/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin</string>
+    <key>ECON_S3_BUCKET</key><string>econ-dashboard-data</string>
   </dict>
 </dict>
 </plist>

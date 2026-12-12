@@ -4,12 +4,13 @@
 #   (title, caption, [(series_id, transform, short name), ...], number format, y-axis title, extras)
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 import econ_helpers as eh
 import fed_watch as fw
 import page_helpers as ph
-from sections import DEEP_DIVE
+from sections import DEEP_DIVE, MARKET_MOVES, MIX_GROUPS
 
 st.title('🔎 Deep Dive')
 
@@ -74,6 +75,86 @@ def fed_watch():
                 st.markdown(f"[Read the statement]({stmt['url']}) (Claude's summary appears once an Anthropic API key is set up.)")
 
 
+def revisions(series_id):
+    """First print vs now for the last 12 months (8 quarters), from ALFRED."""
+    t = ph.load_revisions()
+    t = t[t['series_id'] == series_id] if len(t) else t
+    if t.empty:
+        return
+    quarterly = series_id == 'A191RL1Q225SBEA'
+    t = t.sort_values('date').tail(8 if quarterly else 12)
+    name, unit = t['name'].iloc[0], t['unit'].iloc[0]
+    t['Period'] = [f'Q{d.quarter} {d.year}' if quarterly else f'{d:%b %Y}' for d in t['date']]
+    short = {'PAYEMS': 'payrolls', 'A191RL1Q225SBEA': 'real GDP growth', 'RSXFS': 'retail sales', 'INDPRO': 'industrial production'}
+    st.markdown(f'#### Revisions: {short.get(series_id, name)}')
+    net = t['revision'].sum()
+    st.caption(f'{name}: as first reported vs the latest estimate (ALFRED, every past release). '
+               + (f'Net revision over these 12 months: **{net:+,.0f}K jobs**. ' if series_id == 'PAYEMS' else '')
+               + 'Average size of revision: ' + (f"{t['revision'].abs().mean():.0f}K" if unit == 'K' else f"{t['revision'].abs().mean():.2f} pp")
+               + '. The latest period has not been revised yet.')
+    left, right = st.columns([3, 2], vertical_alignment='center')
+    with left:
+        long = t.melt(id_vars='Period', value_vars=['first', 'latest'], var_name='Estimate', value_name='Value')
+        long['Estimate'] = long['Estimate'].map({'first': 'First print', 'latest': 'Latest'})
+        fig = px.bar(long, x='Period', y='Value', color='Estimate', barmode='group', color_discrete_sequence=ph.PALETTE)
+        fig.add_hline(y=0, line_width=1, line_color='#9c9c9c')
+        fig.update_layout(height=340, legend_title=None, xaxis_title=None, yaxis_title=unit if unit != 'K' else 'Thousands',
+                          legend=dict(orientation='h', yanchor='top', y=-0.15, x=0), margin=dict(t=10, b=10, l=10, r=10),
+                          bargap=0.25, bargroupgap=0.1)
+        st.plotly_chart(fig, width='stretch', theme='streamlit')
+    with right:
+        f = (lambda v: '' if pd.isna(v) else f'{v:+,.0f}') if unit == 'K' else (lambda v: '' if pd.isna(v) else f'{v:.2f}')
+        show = t.set_index('Period')[['first', 'second', 'third', 'latest', 'revision']].iloc[::-1]
+        show.columns = ['First', '2nd', '3rd', 'Latest', 'Revision']
+        st.dataframe(show.map(f), width='stretch', height=ph.table_height(len(show)))
+
+
+def recession_risk():
+    st.markdown('#### Recession probability (12 months ahead)')
+    rec, now = ph.load_nowcasts()
+    if rec.empty:
+        return
+    today = pd.Timestamp.today().normalize()
+    st.caption("The NY Fed's yield-curve model, as they publish it: the chance of an NBER recession in each month, from the "
+               '10-year minus 3-month Treasury spread 12 months earlier (so the line runs a year past today). It rose ahead of '
+               'past recessions (to 26-41% before the last four) and also in 2022-24, when no recession followed.')
+    show = rec[(rec.index >= start)]
+    left, right = st.columns([3, 2], vertical_alignment='center')
+    with left:
+        long = show[['nyfed']].rename(columns={'nyfed': 'NY Fed recession probability'})
+        long = long.reset_index().melt(id_vars='date', var_name='label', value_name='value').dropna()
+        fig = ph.line_chart(long, show.index.min(), show.index.max(), '% chance', height=360)
+        fig.add_vline(x=today, line_dash='dot', line_color='#9c9c9c', annotation_text='today', annotation_position='top left')
+        fig.update_layout(margin=dict(t=30))
+        st.plotly_chart(fig, width='stretch', theme='streamlit')
+    with right:
+        rows = {}
+        for name, when in [('Now', today), ('In 6 months', today + pd.DateOffset(months=6)), ('In 11 months', today + pd.DateOffset(months=11))]:
+            r = rec.dropna(subset=['nyfed'])
+            r = r[r.index <= when].iloc[-1]
+            rows[f'{name} ({r.name:%b %Y})'] = {'Probability': r['nyfed']}
+        t = pd.DataFrame(rows).T.round(0)
+        t.index.name = 'Recession in'
+        st.dataframe(t, width='stretch', column_config={'Probability': st.column_config.NumberColumn(format='%.0f%%')})
+
+
+def inflation_nowcast():
+    rec, now = ph.load_nowcasts()
+    if not now or not now.get('inflation'):
+        return
+    st.markdown('#### Inflation nowcast (Cleveland Fed)')
+    t = pd.DataFrame(now['inflation'])
+    st.caption(f"The Cleveland Fed's daily estimates for months not yet released, from oil and gasoline prices and recent "
+               f"inflation (updated {pd.Timestamp(t['updated'].max()):%b %d}). Their CPI is not seasonally adjusted year over year, "
+               'so it can differ from the YoY figures above by a tenth or so.')
+    t['Month'] = pd.to_datetime(t['target_month']).dt.strftime('%b %Y')
+    show = t.pivot_table(index='measure', columns=['Month', 'kind'], values='nowcast', sort=False)
+    show = show.reindex(['CPI', 'Core CPI', 'PCE', 'Core PCE'])
+    show.columns = [f'{m} {k} %' for m, k in show.columns]
+    show.index.name = 'Measure'
+    st.dataframe(show.style.format('{:.2f}', na_rep='–'), width='stretch')  # blank = month already released
+
+
 def yield_curve():
     st.markdown('#### Treasury yield curve')
     st.caption('Yield by maturity today vs 3 months, 1 year and 2 years ago. An upward slope is normal; '
@@ -101,7 +182,7 @@ def yield_curve():
         show['Chg. 1y (pp)'] = show['Today'] - show['1 year ago']
         show.index.name = 'Maturity'
         st.dataframe(show[['Today', '3 months ago', '1 year ago', 'Chg. 1y (pp)']].round(2), width='stretch',
-                     height=36 * (len(show) + 1) + 4)  # tall enough to show every maturity without scrolling
+                     height=ph.table_height(len(show)))  # tall enough to show every maturity without scrolling
 
 
 def sectors():
@@ -115,18 +196,16 @@ def sectors():
     ret = ret.sort_values('Return')
     left, right = st.columns([3, 2], vertical_alignment='center')
     with left:
-        fig = px.bar(ret, x='Return', y='Sector', orientation='h', color='Return', color_continuous_scale=ph.DIVERGING,
-                     color_continuous_midpoint=0)
-        fig.update_layout(height=420, coloraxis_showscale=False, xaxis_title=f'Return, {span} (%)', yaxis_title=None,
-                          margin=dict(t=10, b=10, l=10, r=10))
+        fig = px.bar(ret, x='Return', y='Sector', orientation='h', text=ret['Return'].map(lambda v: f'{v:+.1f}%'))
+        fig.update_traces(marker_color=ph.sign_colors(ret['Return']), textposition='outside', cliponaxis=False,
+                          hovertemplate='%{y}: %{x:+.1f}%<extra></extra>')
+        fig.add_vline(x=0, line_width=1, line_color='#9c9c9c')
+        fig.update_layout(height=420, xaxis_title=f'Return, {span} (%)', yaxis_title=None,
+                          margin=dict(t=10, b=10, l=10, r=50))
         st.plotly_chart(fig, width='stretch', theme='streamlit')
     with right:
-        ytd = eh.transform(sec, 'ytd').sort_values('date').groupby('label').tail(1).set_index('label')['value']
-        yoy = eh.transform(sec, 'yoy').sort_values('date').groupby('label').tail(1).set_index('label')['value']
-        t = pd.DataFrame({'YTD %': ytd, '1-yr %': yoy}).round(1)
-        t.index = t.index.str.replace('Sector: ', '')
-        t.index.name = 'Sector'
-        st.dataframe(t.sort_values('YTD %', ascending=False), width='stretch', height=36 * (len(t) + 1) + 4)
+        ids = ret.drop_duplicates('series_id').iloc[::-1]  # same order as the chart, best first
+        ph.returns_table([(r.series_id, 'levels', r.Sector) for r in ids.itertuples()])
 
 
 def stocks():
@@ -138,22 +217,166 @@ def stocks():
     picked = st.multiselect('Stocks', list(names.index), default=default, format_func=lambda s: names[s],
                             label_visibility='collapsed')
     if picked:
-        ph.panel('', None, [(s, 'index', names[s]) for s in picked], '{:.1f}', start, end, 'Index (start = 100)')
-        df = ph.load_data()
-        tbl = []
-        for s in picked:
-            g = df[df['series_id'] == s]
-            tbl.append({'Stock': names[s], 'Price': g.sort_values('date')['value'].iloc[-1],
-                        'YTD %': eh.transform(g, 'ytd')['value'].iloc[-1], '1-yr %': eh.transform(g, 'yoy')['value'].iloc[-1]})
-        st.dataframe(pd.DataFrame(tbl).round(1), hide_index=True, width='stretch',
-                     column_config={'Price': st.column_config.NumberColumn(format='$%.2f')})
+        ph.panel('', None, [(s, 'index', names[s].split(' · ')[0]) for s in picked], '{:.1f}', start, end, 'Index (start = 100)', table='returns')
 
 
-CUSTOM = {'fed_watch': fed_watch, 'yield_curve': yield_curve, 'sectors': sectors, 'stocks': stocks}
+def market_moves():
+    st.markdown('#### Market moves')
+    st.caption('Price change over each horizon, to the latest close. Pick the horizon for the chart; the table has all of them.')
+    t = ph.returns_frame([(sid, 'levels', name) for sid, name in MARKET_MOVES]).set_index('Series')
+    if t.empty:
+        return
+    horizon = st.segmented_control('Horizon', [h for h, _ in ph.HORIZONS], default='1M', key='moves_h',
+                                   label_visibility='collapsed') or '1M'
+    left, right = st.columns([3, 2], vertical_alignment='center')
+    with left:
+        bars = t[horizon].dropna().sort_values().reset_index()
+        fig = px.bar(bars, x=horizon, y='Series', orientation='h', text=bars[horizon].map(lambda v: f'{v + 0:+.1f}%'))
+        fig.update_traces(marker_color=ph.sign_colors(bars[horizon]), textposition='outside', cliponaxis=False,
+                          hovertemplate='%{y}: %{x:+.1f}%<extra></extra>')
+        fig.add_vline(x=0, line_width=1, line_color='#9c9c9c')
+        fig.update_layout(height=380, xaxis_title=f'Change, {horizon} (%)', yaxis_title=None,
+                          margin=dict(t=10, b=10, l=10, r=40))
+        st.plotly_chart(fig, width='stretch', theme='streamlit')
+    with right:
+        ph.returns_table([(sid, 'levels', name) for sid, name in MARKET_MOVES])
+
+
+ERAS = [('2001-2007', '2000-12-01', '2007-12-31'), ('2008-2019', '2008-01-01', '2019-12-31'),
+        ('2020-2021', '2020-01-01', '2021-12-31'), ('2022-now', '2022-01-01', '2100-01-01')]
+
+
+def scatter_panel(title, caption, x, y, x_title, y_title, ref_x=None):
+    """Monthly scatter of two series (x and y are (series_id, transform)), coloured by era and joined in time
+    order, with the latest month marked. Table: latest, a year ago, the 2022 peak of y, and the 2019 average."""
+    st.markdown(f'#### {title}')
+    st.caption(caption)
+    xs, ys = ph.get(*x).set_index('date')['value'], ph.get(*y).set_index('date')['value']
+    d = pd.DataFrame({'x': xs, 'y': ys}).dropna()
+    d = d[d.index >= '2000-12-01']
+    if d.empty:
+        return
+    left, right = st.columns([3, 2], vertical_alignment='center')
+    with left:
+        fig = go.Figure()
+        for (era, a, b), color in zip(ERAS, ph.PALETTE):
+            g = d[(d.index >= a) & (d.index <= b)]
+            fig.add_trace(go.Scatter(x=g['x'], y=g['y'], name=era, mode='lines+markers', customdata=g.index.strftime('%b %Y'),
+                                     line=dict(color=color, width=1), marker=dict(color=color, size=7, opacity=0.8),
+                                     hovertemplate='%{customdata}<br>' + x_title + ': %{x:.2f}<br>' + y_title + ': %{y:.2f}<extra></extra>'))
+        last = d.iloc[-1]
+        fig.add_trace(go.Scatter(x=[last['x']], y=[last['y']], mode='markers+text', name='Latest', showlegend=False,
+                                 marker=dict(size=14, color='rgba(0,0,0,0)', line=dict(width=2, color='#9c9c9c')),
+                                 text=[f'{d.index[-1]:%b %Y}'], textposition='top right', hoverinfo='skip'))
+        if ref_x is not None:
+            fig.add_vline(x=ref_x, line_dash='dot', line_color='#9c9c9c')
+        fig.update_layout(height=420, xaxis_title=x_title, yaxis_title=y_title, legend_title=None,
+                          legend=dict(orientation='h', yanchor='top', y=-0.15, x=0), margin=dict(t=10, b=10, l=10, r=10))
+        st.plotly_chart(fig, width='stretch', theme='streamlit')
+    with right:
+        peak = d[d.index.year == 2022]['y'].idxmax() if (d.index.year == 2022).any() else None
+        rows = {f'Latest ({d.index[-1]:%b %Y})': d.iloc[-1], f'A year ago ({d.index[-1] - pd.DateOffset(years=1):%b %Y})':
+                d.asof(d.index[-1] - pd.DateOffset(years=1))}
+        if peak is not None:
+            rows[f'2022 peak ({peak:%b %Y})'] = d.loc[peak]
+        rows['2019 average'] = d[d.index.year == 2019].mean()
+        rows['2001-2019 average'] = d[d.index.year <= 2019].mean()
+        t = pd.DataFrame(rows).T.rename(columns={'x': x_title, 'y': y_title}).round(2).reset_index(names='When')
+        st.dataframe(t, hide_index=True, width='stretch', column_config={'When': st.column_config.TextColumn(width='medium')})
+
+
+def beveridge():
+    scatter_panel(
+        'Beveridge curve', 'Job openings vs unemployment, monthly since 2000. Moving down and to the left along the '
+        'curve means employers post fewer jobs before they cut workers; a curve that sits further out means worse '
+        'matching of workers to jobs. In 2022 Figura & Waller (FEDS Notes) argued the curve was steep enough for '
+        'openings to fall a lot with little rise in unemployment (a soft landing); Blanchard, Domash & Summers (PIIE) '
+        'expected a costlier path. Compare where the 2022-now path has gone.',
+        ('UNRATE', 'levels'), ('JTSJOR', 'levels'), 'Unemployment rate (%)', 'Job openings rate (%)')
+
+
+def vu_phillips():
+    pick = st.segmented_control('Phillips curve measure', ['Wage growth', 'Core PCE inflation'], default='Wage growth',
+                                key='phillips_y', label_visibility='collapsed') or 'Wage growth'
+    y = ('FRBATLWGT3MMAUMHWGO', 'levels') if pick == 'Wage growth' else ('PCEPILFE', 'yoy')
+    scatter_panel(
+        f'Phillips curve: {pick.lower()} vs labor tightness (V/U)',
+        'The modern Phillips curve uses job openings per unemployed person as the measure of slack (Ball, Leigh & '
+        'Mishra 2022; Bernanke & Blanchard 2023). Benigno & Eggertsson (2023) find it is non-linear: once V/U '
+        'passes about 1 (dotted line), wages and prices respond much more to tightness. Wage growth is the Atlanta '
+        'Fed tracker (3-month average); inflation is core PCE year over year.',
+        ('VU_RATIO', 'levels'), y, 'Openings per unemployed (V/U)',
+        'Wage growth (%)' if pick == 'Wage growth' else 'Core PCE inflation (%)', ref_x=1)
+
+
+def quits_wages():
+    scatter_panel(
+        'Quits and wage growth', 'People who quit mostly move to another job, and switching jobs is where the biggest '
+        'raises come from, so the quits rate tracks (and tends to lead) wage growth (Faberman & Justiniano 2015, '
+        'Chicago Fed; Moscarini & Postel-Vinay 2023 on the job ladder). Wage growth is the Atlanta Fed tracker.',
+        ('JTSQUR', 'levels'), ('FRBATLWGT3MMAUMHWGO', 'levels'), 'Quits rate (%)', 'Wage growth (%)')
+
+
+def mix_panel(which, title, caption, since):
+    """Sector shares as 100% stacked bars (annual averages) + a table of shares now vs 10 and 20 years ago."""
+    st.markdown(f'#### {title}')
+    st.caption(caption)
+    shares = eh.mix_shares(ph.load_data(), MIX_GROUPS, which)
+    if shares.empty:
+        st.caption('No data yet: run `python refresh.py`.')
+        return
+    recent = shares[shares.index.year >= since]
+    yearly = recent.groupby(recent.index.year).mean()
+    colors = dict(zip(MIX_GROUPS, ph.PALETTE[:8] + ['#9c9c9c']))  # government in grey
+    left, right = st.columns([3, 2], vertical_alignment='center')
+    with left:
+        long = yearly.reset_index(names='Year').melt(id_vars='Year', var_name='Sector', value_name='Share')
+        fig = px.bar(long, x='Year', y='Share', color='Sector', color_discrete_map=colors,
+                     category_orders={'Sector': list(MIX_GROUPS)})
+        fig.update_traces(hovertemplate='%{x}: %{y:.1f}%<extra>%{fullData.name}</extra>', marker_line_width=0)
+        fig.update_layout(height=440, barmode='stack', bargap=0.15, yaxis_title='% of total', xaxis_title=None,
+                          yaxis_range=[0, 100], legend_title=None, legend=dict(orientation='h', yanchor='top', y=-0.08, x=0),
+                          margin=dict(t=10, b=10, l=10, r=10))
+        st.plotly_chart(fig, width='stretch', theme='streamlit')
+    with right:
+        t, d = eh.mix_table(shares)
+        t = t[['Share now %', 'Chg. 10 yrs (pp)', 'Chg. 20 yrs (pp)']].round(1).replace(-0.0, 0.0)
+        t.index.name = 'Sector'
+        st.dataframe(t, width='stretch', height=ph.table_height(len(t)),
+                     column_config={'Sector': st.column_config.TextColumn(width='medium'),
+                                    'Share now %': st.column_config.ProgressColumn(
+                                        f'Share, {ph.period(d, "Q" if which == 0 else "M")}', min_value=0, max_value=25,
+                                        format='%.1f%%', width='small'),
+                                    'Chg. 10 yrs (pp)': st.column_config.NumberColumn('10y chg.', format='%+.1f', width='small',
+                                                                                      help='Change in share over 10 years, pp'),
+                                    'Chg. 20 yrs (pp)': st.column_config.NumberColumn('20y chg.', format='%+.1f', width='small',
+                                                                                      help='Change in share over 20 years, pp')})
+        st.caption('Changes are in percentage points of the total.')
+
+
+def gdp_mix():
+    mix_panel(0, 'What the economy makes: GDP by industry',
+              'Each sector\'s share of GDP (value added, BEA), as yearly averages; the latest year is the average so '
+              'far. BEA\'s quarterly industry data start in 2005. Shares move slowly, so the table has the change over '
+              '10 and 20 years.', since=2005)
+
+
+def jobs_mix():
+    mix_panel(1, 'Where people work: jobs by sector',
+              'Each sector\'s share of nonfarm payroll jobs (BLS), as yearly averages since 1990; the latest year is the '
+              'average so far. Sectors match the GDP chart above (payrolls put utilities in trade & transportation '
+              'and leave out farm jobs; farms are in the GDP group).', since=1990)
+
+
+CUSTOM = {'recession_risk': recession_risk, 'inflation_nowcast': inflation_nowcast, 'fed_watch': fed_watch, 'yield_curve': yield_curve, 'sectors': sectors, 'stocks': stocks,
+          'market_moves': market_moves, 'beveridge': beveridge, 'vu_phillips': vu_phillips, 'quits_wages': quits_wages,
+          'gdp_mix': gdp_mix, 'jobs_mix': jobs_mix}
 
 # --- render the section --------------------------------------------------------------------------
 for item in DEEP_DIVE[section]:
-    if isinstance(item, str):
+    if isinstance(item, str) and item.startswith('revisions:'):
+        revisions(item.split(':')[1])
+    elif isinstance(item, str):
         CUSTOM[item]()
     else:
         title, caption, series, f, y_title, extra = item

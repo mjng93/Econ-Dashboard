@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 
 import econ_helpers as eh
-from sections import DEEP_DIVE
+from sections import DEEP_DIVE, MARKET_MOVES, MIX_GROUPS
 
 SUMMARY_FILE = eh.DATA_DIR / 'summaries.json'
 MODEL = 'claude-opus-5-5'
@@ -93,6 +93,67 @@ def returns_lines(df, category, strip=''):
     return [f'- {label.replace(strip, "")}: YTD {r.ytd:+.1f}%, 1-yr {r.yoy:+.1f}%' for label, r in t.iterrows()]
 
 
+def market_moves_lines(df):
+    """% moves over 1 day to 1 year for the main indexes and assets."""
+    out = []
+    for sid, name in MARKET_MOVES:
+        r = eh.price_returns(df[df['series_id'] == sid].set_index('date')['value'].sort_index())
+        if r:
+            out.append(f"- {name} (to {r['As of']:%b %d}): " + ', '.join(f'{h} {r[h]:+.1f}%' for h, _ in eh.HORIZONS if pd.notna(r[h])))
+    return out
+
+
+def scatter_lines(df, x, y, x_name, y_name):
+    """Where a pair of labor series stands now vs a year ago and the 2019 average (Beveridge / Phillips views)."""
+    get = lambda sid, how: eh.transform(df[df['series_id'] == sid], how).set_index('date')['value']
+    d = pd.DataFrame({'x': get(*x), 'y': get(*y)}).dropna()
+    if d.empty:
+        return []
+    now, ago, pre = d.iloc[-1], d.asof(d.index[-1] - pd.DateOffset(years=1)), d[d.index.year == 2019].mean()
+    return [f'- {x_name} vs {y_name}, {d.index[-1]:%b %Y}: {now.x:.2f} and {now.y:.2f} '
+            f'(a year earlier {ago.x:.2f} and {ago.y:.2f}; 2019 average {pre.x:.2f} and {pre.y:.2f})']
+
+
+def mix_lines(df, which):
+    """Sector shares of GDP (which=0) or payroll jobs (1): now and the change over 10 and 20 years."""
+    shares = eh.mix_shares(df, MIX_GROUPS, which)
+    if shares.empty:
+        return []
+    t, d = eh.mix_table(shares)
+    what = 'GDP (value added)' if which == 0 else 'nonfarm payroll jobs'
+    return [f'- Share of {what}, {d:%b %Y} (change over 10 and 20 years in pp):'] + [
+        f'  {name}: {r["Share now %"]:.1f}% ({r["Chg. 10 yrs (pp)"]:+.1f} / {r["Chg. 20 yrs (pp)"]:+.1f})' for name, r in t.iterrows()]
+
+
+def revision_lines(series_id, n=6):
+    """The last n periods as first printed and now, from the ALFRED revisions table."""
+    import revisions as rv
+    t = rv.load()
+    t = t[t['series_id'] == series_id].sort_values('date').tail(n) if len(t) else t
+    if t.empty:
+        return []
+    q = series_id == 'A191RL1Q225SBEA'
+    per = lambda d: f'Q{d.quarter} {d.year}' if q else f'{d:%b %Y}'
+    return [f"- {t['name'].iloc[0]}, first print -> latest: " +
+            ', '.join(f'{per(r.date)} {r.first:,.1f} -> {r.latest:,.1f}' for r in t.itertuples())]
+
+
+def nowcast_lines():
+    """(recession lines, inflation lines) from the nowcasts."""
+    import nowcasts as nc
+    rec, now = nc.load()
+    rec_lines, infl_lines = [], []
+    if len(rec):
+        today = pd.Timestamp.today().normalize()
+        rec = rec.dropna(subset=['nyfed'])
+        for when in [today, today + pd.DateOffset(months=11)]:
+            r = rec[rec.index <= when].iloc[-1]
+            rec_lines.append(f"- NY Fed yield-curve model (published), probability of recession in {r.name:%b %Y}: {r['nyfed']:.0f}%")
+    for x in (now or {}).get('inflation', []):
+        infl_lines.append(f"- Cleveland Fed nowcast, {x['measure']} {x['kind']} for {x['target_month']}: {x['nowcast']:.2f}%")
+    return rec_lines, infl_lines
+
+
 def fed_lines():
     """Next FOMC meeting, the latest SEP medians vs the prior SEP, and the read of the latest statement."""
     import fed_watch as fw
@@ -127,12 +188,25 @@ def fact_sheet(df, releases=None, today=None):
             out += ['', '## Released in the last 7 days'] + [
                 f'- {r.label} ({when(r.latest_date, r.frequency)} data, released {r.released:%a %b %d})' for r in week.itertuples()]
     custom = {'fed_watch': lambda: fed_lines(),
+              'recession_risk': lambda: nowcast_lines()[0],
+              'inflation_nowcast': lambda: nowcast_lines()[1],
               'yield_curve': lambda: yield_curve_lines(df),
               'sectors': lambda: ['- S&P 500 sector ETFs (and homebuilders):'] + returns_lines(df, 'Markets - Sectors (ETFs)', 'Sector: '),
-              'stocks': lambda: ['- Large stocks:'] + returns_lines(df, 'Markets - Stocks')}
+              'stocks': lambda: ['- Large stocks:'] + returns_lines(df, 'Markets - Stocks'),
+              'market_moves': lambda: market_moves_lines(df),
+              'beveridge': lambda: scatter_lines(df, ('UNRATE', 'levels'), ('JTSJOR', 'levels'), 'Unemployment rate %', 'job openings rate %'),
+              'vu_phillips': lambda: scatter_lines(df, ('VU_RATIO', 'levels'), ('FRBATLWGT3MMAUMHWGO', 'levels'),
+                                                   'Openings per unemployed (V/U)', 'Atlanta Fed wage growth %'),
+              'quits_wages': lambda: scatter_lines(df, ('JTSQUR', 'levels'), ('FRBATLWGT3MMAUMHWGO', 'levels'),
+                                                   'Quits rate %', 'Atlanta Fed wage growth %'),
+              'gdp_mix': lambda: mix_lines(df, 0),
+              'jobs_mix': lambda: mix_lines(df, 1)}
     for section, panels in DEEP_DIVE.items():
         out += ['', f'## {section}']
         for panel in panels:
+            if isinstance(panel, str) and panel.startswith('revisions:'):
+                out += ['', '### Revisions (as first reported vs latest)'] + revision_lines(panel.split(':')[1])
+                continue
             if isinstance(panel, str):
                 out += ['', f'### {panel.replace("_", " ").title()}'] + custom[panel]()
                 continue
@@ -219,8 +293,8 @@ def summarize(sheet, client=None, model=MODEL):
 
 def unmatched_numbers(result, sheet):
     """Numbers in the summaries that aren't in the fact sheet at the precision quoted: a quick check for
-    figures Claude didn't take from the data. Differences it works out itself (e.g. "up 0.4 points") and
-    unit changes (64K vs 64.00) show up here too, so read the list as "check these", not "wrong"."""
+    figures Claude didn't take from the data. Rounding and thousands/millions rewrites are accepted;
+    differences it works out itself (e.g. "up 0.4 points") still show up, so read the list as "check these"."""
     import re
     pattern = r'-?\d[\d,]*\.?\d*'
     sheet_nums = {float(x.replace(',', '')) for x in re.findall(pattern, sheet)}
@@ -232,7 +306,9 @@ def unmatched_numbers(result, sheet):
         if 1900 <= v <= 2100 or (v.is_integer() and abs(v) <= 12):  # years, and small counts like "3 months"
             continue
         decimals = len(x.split('.')[1]) if '.' in x else 0
-        if not any(round(abs(y), decimals) == abs(v) for y in sheet_nums):
+        tol = 0.5 * 10 ** -decimals + 1e-9  # rounding to the precision quoted (11.45 -> 11.5)
+        #same number in other units is fine too: thousands or units rewritten as millions (7,739K -> 7.74 million)
+        if not any(abs(abs(y) * scale - abs(v)) <= tol for y in sheet_nums for scale in (1, 1e-3, 1e-6)):
             flagged.append(x)
     return sorted(set(flagged))
 

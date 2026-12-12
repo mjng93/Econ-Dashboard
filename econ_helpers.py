@@ -86,6 +86,28 @@ def pull_zillow(top_n=ZILLOW_TOP_N, url=ZILLOW_URL):
     return df.drop(columns='RegionName'), raw
 
 
+INDEED_WAGES_URL = ('https://raw.githubusercontent.com/hiring-lab/indeed-wage-tracker/main/'
+                    'posted-wage-growth-by-country.csv')
+
+
+def pull_indeed_wages(url=INDEED_WAGES_URL):
+    """Indeed Wage Tracker (Hiring Lab, public GitHub file): YoY growth of wages in U.S. job postings,
+    3-month average, in %. Leads the official wage measures by a few months."""
+    raw = pd.read_csv(url)
+    us = raw[raw['jobcountry'] == 'US'].dropna(subset=['posted_wage_growth_yoy_3moavg'])
+    return pd.DataFrame({'series_id': 'INDEED_WAGES_US', 'date': pd.to_datetime(us['month'], format='%b-%y'),
+                         'value': us['posted_wage_growth_yoy_3moavg'].values * 100})
+
+
+def add_derived(df):
+    """Series computed from others (rows with source 'Derived' in the catalog):
+    VU_RATIO = job openings / unemployed persons (both thousands), the labor-tightness measure used in
+    Ball, Leigh & Mishra (2022) and Bernanke & Blanchard (2023)."""
+    wide = df[df['series_id'].isin(['JTSJOL', 'UNEMPLOY'])].pivot_table(index='date', columns='series_id', values='value')
+    vu = (wide['JTSJOL'] / wide['UNEMPLOY']).dropna()
+    return pd.DataFrame({'series_id': 'VU_RATIO', 'date': vu.index, 'value': vu.values})
+
+
 # ---- Transforms --------------------------------------------------------------
 # Every transform is computed per series on its own full history and THEN cut to the
 # chosen date range (so YoY etc. are not lost at the start of the window).
@@ -178,6 +200,43 @@ def transform(df, how, start=None, end=None):
 
 
 # ---- Tables ------------------------------------------------------------------
+
+HORIZONS = [('1D', None), ('1W', pd.DateOffset(weeks=1)), ('1M', pd.DateOffset(months=1)),
+            ('3M', pd.DateOffset(months=3)), ('YTD', 'ytd'), ('1Y', pd.DateOffset(years=1))]
+
+
+def price_returns(s):
+    """% change in a price series (indexed by date) over the usual market horizons, from the last close:
+    1 day, 1 week, 1 month, 3 months, year to date (vs last year's final close) and 1 year. Plus the level and date."""
+    s = s.dropna()
+    if len(s) < 2:
+        return None
+    last, d = s.iloc[-1], s.index[-1]
+    out = {'Level': last, 'As of': d}
+    for name, back in HORIZONS:
+        base = (s.iloc[-2] if back is None else s.asof(pd.Timestamp(d.year - 1, 12, 31)) if back == 'ytd'
+                else s.asof(d - back))
+        out[name] = (last / base - 1) * 100 if pd.notna(base) else np.nan
+    return out
+
+
+def mix_shares(df, groups, which):
+    """Sector shares (% of the total of the groups) by date, one column per group. groups maps a name to
+    (GDP series ids, payroll series ids); which = 0 for GDP (BEA value-added shares), 1 for jobs (payrolls).
+    Shares are re-scaled to add to 100 (BEA's add to ~100 already; payroll groups add to total nonfarm)."""
+    ids = {sid: name for name, pair in groups.items() for sid in pair[which]}
+    wide = df[df['series_id'].isin(ids)].pivot_table(index='date', columns='series_id', values='value')
+    wide = wide.T.groupby(ids).sum(min_count=1).T.dropna()[list(groups)]
+    return wide.div(wide.sum(axis=1), axis=0) * 100
+
+
+def mix_table(shares):
+    """Latest share, and 10 and 20 years earlier, with the changes in percentage points."""
+    d = shares.index[-1]
+    now, y10, y20 = shares.iloc[-1], shares.asof(d - pd.DateOffset(years=10)), shares.asof(d - pd.DateOffset(years=20))
+    t = pd.DataFrame({'Share now %': now, '10 yrs ago %': y10, '20 yrs ago %': y20,
+                      'Chg. 10 yrs (pp)': now - y10, 'Chg. 20 yrs (pp)': now - y20})
+    return t, d
 
 def summary_table(df):
     """Latest three readings (each with its own date) plus min / max / st. dev. per series."""

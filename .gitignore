@@ -16,3 +16,6 @@ data/research_picks.json
 data/fed_watch.json
 data/calendar.parquet
 data/release_ids.json
+data/revisions.parquet
+data/nowcasts.json
+data/recession_probs.parquet

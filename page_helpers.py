@@ -1,5 +1,7 @@
 """Shared pieces for the app pages: cached data, KPI tiles, chart + headline-table panels,
 recession shading and number formatting. (Data logic lives in econ_helpers.py.)"""
+import re
+
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -9,6 +11,8 @@ import streamlit as st
 import ai_summary as ai
 import fed_watch as fw
 import research as rs
+import revisions as rv
+import nowcasts as nc
 import econ_helpers as eh
 
 FREQ_NAME = {'D': 'daily', 'W': 'weekly', 'M': 'monthly', 'Q': 'quarterly'}
@@ -66,6 +70,42 @@ def recession_spans():
     return list(zip(starts, ends))
 
 
+def secrets():
+    """Streamlit secrets as a dict ({} when running locally without a secrets file)."""
+    try:
+        return dict(st.secrets)
+    except Exception:
+        return {}
+
+
+@st.cache_resource
+def _last_sync():
+    return {'at': 0.0}
+
+
+def sync_from_cloud(every=600):
+    """Hosted app only (when a bucket is set in secrets): every 10 minutes, download files that are newer in S3."""
+    import time
+    import cloud
+    s = secrets()
+    if not cloud.bucket(s):
+        return
+    last = _last_sync()
+    if time.time() - last['at'] > every or not eh.DATA_FILE.exists():
+        last['at'] = time.time()
+        cloud.sync_down(s)
+
+
+def analytics():
+    """Google Analytics page view, if GA_ID is set in the hosted app's secrets (the old R app used G-QP3EQ5YGGH)."""
+    ga = secrets().get('GA_ID')
+    if ga:
+        import streamlit.components.v1 as components
+        components.html(f"""<script async src="https://www.googletagmanager.com/gtag/js?id={ga}"></script>
+            <script>window.dataLayer = window.dataLayer || []; function gtag(){{dataLayer.push(arguments);}}
+            gtag('js', new Date()); gtag('config', '{ga}');</script>""", height=0)
+
+
 @st.cache_resource
 def _seen_files():
     return {'stamp': None}  # shared by every session of the running app
@@ -76,7 +116,8 @@ def reload_if_refreshed():
     drop every cached copy so all pages read the new data (called once per page view, from app.py)."""
     stamp = tuple(f.stat().st_mtime if f.exists() else 0 for f in [eh.DATA_FILE, eh.RELEASES_FILE, ai.SUMMARY_FILE,
                                                                 rs.RESEARCH_FILE, rs.PICKS_FILE,
-                                                                fw.FED_FILE, fw.CALENDAR_FILE])
+                                                                fw.FED_FILE, fw.CALENDAR_FILE, rv.REVISIONS_FILE,
+                                                                nc.NOWCAST_FILE, nc.RECESSION_FILE])
     seen = _seen_files()
     if seen['stamp'] not in (None, stamp):
         st.cache_data.clear()
@@ -86,6 +127,16 @@ def reload_if_refreshed():
 @st.cache_data
 def load_summary():
     return ai.load()
+
+
+@st.cache_data
+def load_nowcasts():
+    return nc.load()
+
+
+@st.cache_data
+def load_revisions():
+    return rv.load()
 
 
 @st.cache_data
@@ -139,7 +190,10 @@ def data_pulled():
 
 def fmt(value, f):
     """Format a number with a spec like '{:.1f}%' or '{:+,.0f}K'; blank for missing."""
-    return '–' if value is None or pd.isna(value) else f.format(value)
+    if value is None or pd.isna(value):
+        return '–'
+    text = f.format(value)
+    return f.format(0.0) if '-' in text and not re.search(r'[1-9]', text) else text  # -0.0% -> 0.0%
 
 
 def delta_fmt(f):
@@ -217,11 +271,21 @@ def add_recessions(fig, start, end):
 def line_chart(df, start, end, y_title='', kind='line', ref=None, height=360):
     """Plotly chart of a long frame (date / value / label) with recession shading, a zero line when the
     data crosses zero, and optional reference lines, e.g. ref={'2% target': 2}.
-    kind: 'line', 'bar', or 'bar_first' (first series as bars, the rest as lines, e.g. GDP + nowcast)."""
+    kind: 'line', 'bar', 'bar_first' (first series as bars, the rest as lines, e.g. GDP + nowcast), or
+    'stack' (first series is the total, drawn as a line over the others stacked as bars, e.g. contributions)."""
     labels = list(dict.fromkeys(df['label']))  # series order = colour order
     colors = dict(zip(labels, PALETTE))
     if kind == 'bar':
         fig = px.bar(df, x='date', y='value', color='label', barmode='group', color_discrete_map=colors)
+    elif kind == 'stack' and labels:
+        parts = labels[1:]
+        colors = dict(zip(parts, PALETTE))
+        fig = px.bar(df[df['label'].isin(parts)], x='date', y='value', color='label', color_discrete_map=colors,
+                     category_orders={'label': parts})
+        fig.update_layout(barmode='relative')  # negatives stack below zero
+        g = df[df['label'] == labels[0]].sort_values('date')
+        fig.add_trace(go.Scatter(x=g['date'], y=g['value'], name=labels[0], mode='lines+markers',
+                                 line=dict(color='#9c9c9c', width=2), marker=dict(size=7)))
     elif kind == 'bar_first' and labels:
         fig = px.bar(df[df['label'] == labels[0]], x='date', y='value', color='label', color_discrete_map=colors)
         for lab in labels[1:]:
@@ -268,9 +332,52 @@ def headline_frame(series, f, start=None, end=None):
     return t[['Series', 'Latest', 'Prior', 'Year Ago', '10y Pctile', 'As of']]
 
 
-def panel(title, caption, series, f, start, end, y_title='', kind='line', ref=None):
+HORIZONS = eh.HORIZONS
+
+
+def table_height(rows):
+    """Height that shows every row of a st.dataframe without scrolling or a blank row (35 px a row + header)."""
+    return 35 * (rows + 1) + 3
+
+
+def sign_colors(values):
+    """Blue for gains, orange for losses (a diverging pair that reads for colour-blind viewers)."""
+    return ['#338ced' if v >= 0 else '#e76624' for v in values]
+
+
+def returns(series_id):
+    """Market returns over 1 day to 1 year for one series (see econ_helpers.price_returns)."""
+    return eh.price_returns(get(series_id).set_index('date')['value'])
+
+
+def returns_frame(series):
+    """Returns table for a list of (series_id, transform, name): one row per series."""
+    rows = []
+    for sid, _, name in series:
+        r = returns(sid)
+        if r:
+            rows.append({'Series': name, **r})
+    return pd.DataFrame(rows)
+
+
+def returns_table(series, height=None):
+    """The returns table as shown next to market charts: % moves coloured orange (down) / blue (up)."""
+    t = returns_frame(series)
+    if t.empty:
+        return
+    cols = [h for h, _ in HORIZONS]
+    show = t.set_index('Series')[cols]
+    show = show.round(1).replace(-0.0, 0.0)  # so a tiny fall reads 0.0%, not -0.0%
+    color = lambda v: '' if pd.isna(v) else f"color: {'#338ced' if v > 0 else '#e76624' if v < 0 else ''}"
+    st.dataframe(show.style.format('{:+.1f}%', na_rep='–').map(color), width='stretch',
+                 height=height or table_height(len(show)))
+    st.caption(f"Price change to the close of {t['As of'].max():%b %d}: 1 day, 1 week, 1 month, 3 months, year to date, 1 year.")
+
+
+def panel(title, caption, series, f, start, end, y_title='', kind='line', ref=None, table='headline'):
     """One deep-dive row: chart on the left (2/3), headline numbers on the right (1/3).
-    series: list of (series_id, transform, short name)."""
+    series: list of (series_id, transform, short name). table='returns' shows market returns over
+    1 day to 1 year instead of latest / prior / year ago (for prices, where the level says little)."""
     if title:
         st.markdown(f'#### {title}')
     if caption:
@@ -280,6 +387,9 @@ def panel(title, caption, series, f, start, end, y_title='', kind='line', ref=No
     with left:
         st.plotly_chart(line_chart(df, start, end, y_title, kind, ref), width='stretch', theme='streamlit')
     with right:
+        if table == 'returns':
+            returns_table(series)
+            return
         st.dataframe(headline_frame(series, f, start, end), hide_index=True, width='stretch',
                      column_config={'Series': st.column_config.TextColumn(width='medium'),
                                     **{c: st.column_config.TextColumn(width='small') for c in ['Latest', 'Prior', 'Year Ago', 'As of']},

@@ -4,7 +4,11 @@ always matches what's on screen.
 
 Home tile:        (series_id, transform, title, number format, good direction[, scale])
 Deep Dive panel:  (title, caption, [(series_id, transform, short name), ...], number format, y-axis title, extras)
-                  or the name of a custom panel drawn in deep_dive.py ('fed_watch', 'yield_curve', 'sectors', 'stocks')
+                  or the name of a custom panel drawn in deep_dive.py ('fed_watch', 'yield_curve', 'sectors', 'stocks',
+                  'recession_risk', 'inflation_nowcast', 'revisions:<series_id>', 'beveridge', 'vu_phillips',
+                  'quits_wages', 'market_moves', 'gdp_mix', 'jobs_mix')
+extras: kind='line' | 'bar' | 'bar_first' | 'stack', ref={name: y}, table='headline' | 'returns'.
+Chart rule: changes over a quarter or less (MoM, QoQ, monthly job gains) are bars; YoY and levels are lines.
 """
 
 HOME_TILES = {
@@ -66,34 +70,73 @@ DEEP_DIVE = {
          'estimate for the quarter in progress.',
          [('A191RL1Q225SBEA', 'levels', 'Real GDP (QoQ ann.)'), ('GDPNOW', 'levels', 'GDPNow'), ('GDPC1', 'yoy', 'Real GDP (YoY)')],
          PCT, '%', dict(kind='bar_first')),
-        ('Where growth comes from', 'Year-over-year growth of the main GDP components.',
+        'recession_risk',
+        ('What drives growth', 'Contributions to real GDP growth (percentage points at an annual rate): the bars add up '
+         'to the grey line. Inventories and net exports swing a lot from quarter to quarter; consumer spending and '
+         'business investment are the underlying signal.',
+         [('A191RL1Q225SBEA', 'levels', 'Real GDP growth'), ('DPCERY2Q224SBEA', 'levels', 'Consumer spending'),
+          ('A008RY2Q224SBEA', 'levels', 'Business investment'), ('A011RY2Q224SBEA', 'levels', 'Housing'),
+          ('A014RY2Q224SBEA', 'levels', 'Inventories'), ('A019RY2Q224SBEA', 'levels', 'Net exports'),
+          ('A822RY2Q224SBEA', 'levels', 'Government')], '{:+.2f}', 'pp (ann. rate)', dict(kind='stack')),
+        ('GDP components, year over year', 'Year-over-year growth of the main GDP components.',
          [('PCEC96', 'yoy', 'Real consumer spending'), ('GPDIC1', 'yoy', 'Real private investment'),
           ('PNFIC1', 'yoy', 'Business fixed investment'), ('GCEC1', 'yoy', 'Government')], PCT, 'YoY %', {}),
-        ('Productivity and profits', 'Output per hour drives wages without inflation; profits drive hiring and capex.',
-         [('OPHNFB', 'yoy', 'Labor productivity'), ('CP', 'yoy', 'Corporate profits')], PCT, 'YoY %', {}),
+        ('Productivity', 'Output per hour (nonfarm business) drives wages without inflation. Bars: quarterly growth at an '
+         'annual rate; line: year over year.',
+         [('PRS85006092', 'levels', 'Productivity (QoQ ann.)'), ('OPHNFB', 'yoy', 'Productivity (YoY)')], PCT, '%',
+         dict(kind='bar_first')),
+        ('Corporate profits', 'Profits drive hiring and capex.', [('CP', 'yoy', 'Corporate profits')], PCT, 'YoY %', {}),
+        'revisions:A191RL1Q225SBEA',
     ],
     'Labor': [
         ('Payroll gains', 'Monthly change in nonfarm payrolls (thousands of jobs), the headline of the jobs report.',
          [('PAYEMS', 'diff', 'Payrolls (monthly chg.)')], '{:+,.0f}K', 'Thousands', dict(kind='bar')),
+        'revisions:PAYEMS',
         ('Unemployment and the Sahm rule', 'The Sahm rule flags a recession when the 3-month average unemployment rate '
          'rises 0.5 points above its low of the past year.',
          [('UNRATE', 'levels', 'Unemployment (U-3)'), ('U6RATE', 'levels', 'Underemployment (U-6)'),
           ('SAHMREALTIME', 'levels', 'Sahm rule indicator')], PCT, '%', dict(ref={'Sahm trigger 0.5': 0.5})),
         ('Jobless claims', 'Weekly, so the earliest read on layoffs (initial) and how hard it is to find work (continued).',
          [('ICSA', 'levels', 'Initial claims'), ('IC4WSA', 'levels', 'Initial claims (4-wk avg)')], '{:,.0f}', 'Claims', {}),
-        ('Labor demand', 'Job openings (thousands) from JOLTS; quits and prime-age employment are below in the table.',
-         [('JTSJOL', 'levels', 'Job openings')], '{:,.0f}K', 'Thousands', {}),
+        ('JOLTS: openings, hires, quits and layoffs', 'Rates as a % of employment. Openings and hires measure demand; '
+         'quits measure worker confidence (people quit when outside offers are easy to find) and lead wage growth; '
+         'layoffs are the recession signal.',
+         [('JTSJOR', 'levels', 'Openings rate'), ('JTSHIR', 'levels', 'Hires rate'), ('JTSQUR', 'levels', 'Quits rate'),
+          ('JTSLDR', 'levels', 'Layoffs rate')], PCT, '% of employment', {}),
+        ('Tightness: job openings per unemployed person', 'The vacancy-to-unemployment ratio (V/U), the slack measure in '
+         'recent Phillips-curve research (Ball, Leigh & Mishra 2022; Bernanke & Blanchard 2023). Above 1 means more '
+         'openings than job seekers.',
+         [('VU_RATIO', 'levels', 'Openings per unemployed (V/U)')], '{:.2f}', 'Ratio', dict(ref={'1 opening per job seeker': 1})),
+        'beveridge',
+        'vu_phillips',
+        'quits_wages',
+        ('Job postings (Indeed)', "Daily job postings on Indeed (index, Feb 1 2020 = 100): a real-time read on hiring "
+         "demand that runs weeks ahead of JOLTS. Software development shown for tech hiring.",
+         [('IHLIDXUS', 'levels', 'All postings'), ('IHLIDXNEWUS', 'levels', 'New postings'),
+          ('IHLIDXUSTPSOFTDEVE', 'levels', 'Software development')], '{:.1f}', 'Index (Feb 2020 = 100)',
+         dict(ref={'Pre-pandemic (100)': 100})),
         ('Participation', 'Prime-age (25-54) rates avoid the drag from retirements.',
          [('LNS12300060', 'levels', 'Prime-age employment rate'), ('LNS11300060', 'levels', 'Prime-age participation'),
           ('CIVPART', 'levels', 'Participation (all 16+)')], PCT, '%', {}),
-        ('Wages', 'Wage growth vs inflation sets real income; ECI is the Fed\'s preferred cost measure.',
+        ('Wages', "Wage growth vs inflation sets real income; ECI is the Fed's preferred cost measure. The Atlanta Fed "
+         'tracker follows the same people over a year, so it is not skewed by who is employed.',
          [('CES0500000003', 'yoy', 'Avg. hourly earnings'), ('ECIALLCIV', 'yoy', 'Employment Cost Index'),
-          ('JTSQUR', 'levels', 'Quits rate')], PCT, 'YoY %', {}),
+          ('FRBATLWGT3MMAUMHWGO', 'levels', 'Atlanta Fed wage tracker')], PCT, 'YoY %', {}),
+        ('Who gets raises: job switchers vs stayers, and posted wages', 'Atlanta Fed: median wage growth of people who '
+         'changed jobs vs stayed (a wide gap = a hot market where moving pays). Indeed: wages offered in new job '
+         'postings, which lead the official measures.',
+         [('FRBATLWGT3MMAUMHWGJMJSW', 'levels', 'Job switchers'), ('FRBATLWGT3MMAUMHWGJMJST', 'levels', 'Job stayers'),
+          ('INDEED_WAGES_US', 'levels', 'Posted wages (Indeed)')], PCT, 'YoY %', {}),
     ],
     'Inflation': [
         ('Headline vs core', 'Year-over-year inflation. The Fed targets 2% on PCE prices.',
          [('CPIAUCSL', 'yoy', 'CPI'), ('CPILFESL', 'yoy', 'Core CPI'), ('PCEPI', 'yoy', 'PCE prices'),
           ('PCEPILFE', 'yoy', 'Core PCE')], PCT, 'YoY %', dict(ref={'2% target': 2})),
+        ('Monthly prints', 'Month-over-month change, the number markets react to on CPI day. About 0.17% a month is '
+         'a 2% annual pace.',
+         [('CPILFESL', 'pct', 'Core CPI'), ('CPIAUCSL', 'pct', 'CPI')], '{:.2f}%', 'MoM %',
+         dict(kind='bar', ref={'2% pace': 0.165})),
+        'inflation_nowcast',
         ('Momentum', '3-month annualized rates show turns before year-over-year does. "Supercore" is services less '
          'shelter, which the Fed watches for wage-driven inflation.',
          [('CPILFESL', 'ann3m', 'Core CPI'), ('PCEPILFE', 'ann3m', 'Core PCE'),
@@ -114,6 +157,10 @@ DEEP_DIVE = {
         ('Retail sales and e-commerce', 'Nominal retail sales; nonstore is mostly online.',
          [('RSXFS', 'yoy', 'Retail sales (ex. food services)'), ('RSNSR', 'yoy', 'Nonstore retailers'),
           ('RSFSDP', 'yoy', 'Restaurants & bars'), ('RRSFS', 'yoy', 'Real retail & food services')], PCT, 'YoY %', {}),
+        ('Retail sales, month to month', 'Monthly change in nominal retail sales (the headline of the release).',
+         [('RSXFS', 'pct', 'Retail sales (ex. food services)'), ('RSNSR', 'pct', 'Nonstore retailers')], '{:.1f}%', 'MoM %',
+         dict(kind='bar')),
+        'revisions:RSXFS',
         ('E-commerce share', 'Share of retail sales made online (quarterly).',
          [('ECOMPCTSA', 'levels', 'E-commerce share')], PCT, '% of retail', {}),
         ('Income and saving', 'Real income growth and the cushion households hold.',
@@ -128,6 +175,9 @@ DEEP_DIVE = {
         ('Production', 'Industrial production and the capital-goods cycle (core = nondefense ex. aircraft).',
          [('INDPRO', 'yoy', 'Industrial production'), ('NEWORDER', 'yoy', 'Core capex orders'),
           ('ANXAVS', 'yoy', 'Core capex shipments')], PCT, 'YoY %', {}),
+        ('Industrial production, month to month', 'Monthly change in industrial output.',
+         [('INDPRO', 'pct', 'Industrial production')], '{:.1f}%', 'MoM %', dict(kind='bar')),
+        'revisions:INDPRO',
         ('Orders momentum', '3-month annualized growth in orders, the usual way capex momentum is quoted.',
          [('NEWORDER', 'ann3m', 'Core capex orders'), ('DGORDER', 'ann3m', 'Durable goods orders')], PCT, '3-mo ann. %', {}),
         ('Weekly activity', 'Dallas Fed Weekly Economic Index: scaled to 4-quarter GDP growth.',
@@ -156,16 +206,17 @@ DEEP_DIVE = {
          [('WALCL', 'yoy', 'Fed total assets'), ('M2SL', 'yoy', 'M2')], PCT, 'YoY %', {}),
     ],
     'Markets': [
+        'market_moves',
         ('Equity indexes', 'Indexed to 100 at the start of the selected period.',
          [('^GSPC', 'index', 'S&P 500'), ('NASDAQ100', 'index', 'Nasdaq 100'), ('^RUT', 'index', 'Russell 2000'),
-          ('VEU', 'index', 'International ex-US')], '{:.1f}', 'Index (start = 100)', {}),
+          ('VEU', 'index', 'International ex-US')], '{:.1f}', 'Index (start = 100)', dict(table='returns')),
         'sectors',
         'stocks',
         ('Volatility', 'The VIX: expected S&P 500 volatility over the next 30 days.',
          [('VIXCLS', 'levels', 'VIX')], '{:.1f}', 'Index', dict(ref={'Long-run avg ~20': 20})),
         ('Dollar, oil, gold and bitcoin', 'Indexed to 100 at the start of the selected period.',
          [('DTWEXBGS', 'index', 'Dollar (broad)'), ('DCOILWTICO', 'index', 'Oil (WTI)'), ('GC=F', 'index', 'Gold'),
-          ('CBBTCUSD', 'index', 'Bitcoin')], '{:.1f}', 'Index (start = 100)', {}),
+          ('CBBTCUSD', 'index', 'Bitcoin')], '{:.1f}', 'Index (start = 100)', dict(table='returns')),
     ],
     'Housing': [
         ('Mortgage rates', 'Freddie Mac 30- and 15-year averages vs the 10-year Treasury.',
@@ -181,4 +232,29 @@ DEEP_DIVE = {
         ('Supply', "Active listings (YoY) and months' supply of new homes.",
          [('ACTLISCOUUS', 'yoy', 'Active listings (YoY %)'), ('MSACSR', 'levels', "New homes: months' supply")], '{:.1f}', '', {}),
     ],
+    'Economy Mix': [
+        'gdp_mix',
+        'jobs_mix',
+    ],
 }
+
+
+#Economy Mix: sectors grouped the same way for GDP (BEA value added by industry) and jobs (BLS payroll
+#supersectors), so a sector has the same name and colour in both. Nine groups: eight colours + grey for government.
+#(Payrolls count utilities in trade & transportation and leave out farm jobs.)
+MIX_GROUPS = {
+    'Manufacturing': (['VAPGDPMA'], ['MANEMP']),
+    'Construction, mining & utilities': (['VAPGDPC', 'VAPGDPM', 'VAPGDPAFH', 'VAPGDPU'], ['USCONS', 'USMINE']),
+    'Trade & transportation': (['VAPGDPW', 'VAPGDPR', 'VAPGDPT'], ['USTPU']),
+    'Information': (['VAPGDPI'], ['USINFO']),
+    'Finance & real estate': (['VAPGDPFIRL'], ['USFIRE']),
+    'Professional & business services': (['VAPGDPPBS'], ['USPBS']),
+    'Education & health': (['VAPGDPESHS'], ['USEHS']),
+    'Leisure & other services': (['VAPGDPAERAF', 'VAPGDPOSEG'], ['USLAH', 'USSERV']),
+    'Government': (['VAPGDPG'], ['USGOVT']),
+}
+
+#Market moves panel: the assets compared over 1 day to 1 year
+MARKET_MOVES = [('^GSPC', 'S&P 500'), ('NASDAQ100', 'Nasdaq 100'), ('^DJI', 'Dow Jones'), ('^RUT', 'Russell 2000'),
+                ('VEU', 'International ex-US'), ('DTWEXBGS', 'Dollar (broad)'), ('DCOILWTICO', 'Oil (WTI)'),
+                ('GC=F', 'Gold'), ('CBBTCUSD', 'Bitcoin')]

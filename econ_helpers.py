@@ -1,10 +1,10 @@
 """Shared helpers for the econ dashboard: data pulls, transforms and summary tables.
 
-Used by the notebooks in notebooks/ and by app.py. Data is kept in "long" format,
+Used by the notebooks in notebooks/ and by the app pages. Data is kept in "long" format,
 one row per series per date:
-    series_id | label | category | frequency | source | date | value
-Each series stays at its own frequency (W / M / Q), so transforms always know
-how many observations make up a year.
+    series_id | label | category | frequency | units | source | date | value
+Each series stays at its own frequency (D / W / M / Q), so transforms always know
+what "a year ago" means for it.
 """
 import time
 from pathlib import Path
@@ -17,9 +17,12 @@ ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / 'data'
 CATALOG_FILE = ROOT / 'series_catalog.csv'
 DATA_FILE = DATA_DIR / 'econ_data.parquet'
+RELEASES_FILE = DATA_DIR / 'releases.parquet'
 
-# observations per year, by frequency
-PERIODS_PER_YEAR = {'W': 52, 'M': 12, 'Q': 4}
+# observations per year, by frequency. Daily = weekdays (holidays count as blank days), which is
+# FRED's convention: its daily YoY compares with 260 weekdays back (checked in notebook 02)
+PERIODS_PER_YEAR = {'D': 260, 'W': 52, 'M': 12, 'Q': 4}
+FREQ_ORDER = ['D', 'W', 'M', 'Q']
 
 ZILLOW_URL = ('https://files.zillowstatic.com/research/public_csvs/zhvi/'
               'Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv')
@@ -46,7 +49,24 @@ def pull_fred(series_id, key, units='lin', tries=3):
     df = pd.DataFrame(r.json()['observations'])[['date', 'value']]
     df['date'] = pd.to_datetime(df['date'])
     df['value'] = pd.to_numeric(df['value'], errors='coerce')  # FRED marks missing values with '.'
-    return df.dropna()
+    return df.dropna(subset=['value'])
+
+
+def fred_last_updated(series_id, key):
+    """When FRED last updated a series (matches the source's release day, e.g. CPI day for CPI)."""
+    r = requests.get('https://api.stlouisfed.org/fred/series',
+                     params={'series_id': series_id, 'api_key': key, 'file_type': 'json'}, timeout=60)
+    r.raise_for_status()
+    return pd.Timestamp(r.json()['seriess'][0]['last_updated'][:10])
+
+
+def pull_yahoo(tickers, start='1990-01-01'):
+    """Daily closing prices (adjusted for splits and dividends) from Yahoo Finance, long format.
+    yfinance is free but unofficial, so the notebook checks it against FRED's S&P 500."""
+    import yfinance as yf
+    px = yf.download(list(tickers), start=start, auto_adjust=True, progress=False, threads=True)['Close']
+    df = px.reset_index().melt(id_vars='Date', var_name='series_id', value_name='value').dropna()
+    return df.rename(columns={'Date': 'date'})
 
 
 def pull_zillow(top_n=ZILLOW_TOP_N, url=ZILLOW_URL):
@@ -76,15 +96,23 @@ TRANSFORMS = {
     'diff': ('Change', 'Change from prior period'),
     'pct': ('Percent Change', 'Percent change from prior period (%)'),
     'yoy': ('Percent Change YoY', 'Percent change from a year earlier (%)'),
+    'ann3m': ('3-Month Annualized', '3-month change, annualized (%)'),
+    'ytd': ('Year to Date', 'Percent change since the end of last year (%)'),
     'z': ('Z-score', 'Standard deviations from the mean (over selected dates)'),
     'index': ('Date Index', 'Index (first date in range = 100)'),
-    'annual': ('Annualized Growth', 'Annualized growth rate (%)'),
+    'annual': ('Annualized Growth', 'Period growth, annualized (%)'),
     'ra_yoy': ('Rolling Average YoY (1 year)', 'Trailing 1-year average of YoY % change'),
 }
 
 
+def value_back(values, freq, months):
+    """Each reading's value `months` earlier. Every series is on a regular grid (see on_date_grid),
+    so that's a fixed number of rows back (e.g. 12 for monthly, 260 weekdays for daily)."""
+    return values.shift(round(PERIODS_PER_YEAR[freq] * months / 12))
+
+
 def transform_series(values, how, freq):
-    """Apply one transform to a single series (a pandas Series sorted by date)."""
+    """Apply one transform to a single series (a pandas Series indexed by date, sorted)."""
     ppy = PERIODS_PER_YEAR[freq]
     if how == 'levels':
         return values
@@ -93,12 +121,21 @@ def transform_series(values, how, freq):
     if how == 'pct':
         return values.pct_change(fill_method=None) * 100
     if how == 'yoy':
-        return values.pct_change(ppy, fill_method=None) * 100
+        return (values / value_back(values, freq, 12) - 1) * 100
+    if how == 'ann3m':
+        #quarterly: one quarter back is the same thing as annualized growth
+        return ((values / value_back(values, freq, 3)) ** 4 - 1) * 100
+    if how == 'ytd':
+        #vs the last reading of the previous calendar year
+        year_end = values.dropna().groupby(values.dropna().index.year).last()
+        base = pd.Series(values.index.year - 1, index=values.index).map(year_end)
+        return (values / base - 1) * 100
     if how == 'annual':
         return ((values / values.shift(1)) ** ppy - 1) * 100
     if how == 'ra_yoy':
         #average of the YoY readings over the trailing year; tolerates one missing reading
-        return (values.pct_change(ppy, fill_method=None) * 100).rolling(ppy, min_periods=ppy - 1).mean()
+        yoy = (values / value_back(values, freq, 12) - 1) * 100
+        return yoy.rolling(ppy, min_periods=int(ppy * 0.9)).mean()  # daily data has holiday blanks
     if how == 'z':
         return (values - values.mean()) / values.std()
     if how == 'index':
@@ -109,8 +146,11 @@ def transform_series(values, how, freq):
 def on_date_grid(g, freq):
     """Put one series on its regular calendar (every week / month / quarter), with blanks for missing
     readings, e.g. Oct 2025 when BLS skipped CPI and jobs data during the shutdown. Without this,
-    "12 readings back" isn't "a year ago" once a month is missing."""
-    step = {'W': '7D', 'M': 'MS', 'Q': 'QS'}[freq]
+    "12 readings back" isn't "a year ago" once a month is missing. Daily series go on a weekday grid
+    (holidays blank); the few with weekend readings (bitcoin) keep weekdays only, like other markets."""
+    if freq == 'D':
+        g = g[g['date'].dt.dayofweek < 5]
+    step = {'D': 'B', 'W': '7D', 'M': 'MS', 'Q': 'QS'}[freq]
     grid = pd.date_range(g['date'].min(), g['date'].max(), freq=step)
     if not g['date'].isin(grid).all():  # irregular dates (shouldn't happen): leave the series as is
         return g
@@ -123,15 +163,15 @@ def transform(df, how, start=None, end=None):
     for sid, g in df.sort_values('date').groupby('series_id', sort=False):
         freq = g['frequency'].iloc[0]
         values = g.set_index('date')['value']  # original readings only (gaps stay gaps)
-        g = on_date_grid(g, freq)              # ffill above only fills the label columns...
+        g = on_date_grid(g, freq)              # ffill there only fills the label columns...
         g['value'] = values.reindex(g['date']).values  # ...the values come back unfilled
         if how in ('z', 'index'):  # window-based: cut first, then transform
             g = g[g['date'].between(start, end)] if start is not None else g
             if g['value'].notna().sum() == 0:
                 continue
-            g['value'] = transform_series(g['value'], how, freq).values
+            g['value'] = transform_series(g.set_index('date')['value'], how, freq).values
         else:  # history-based: transform first, then cut
-            g['value'] = transform_series(g['value'], how, freq).values
+            g['value'] = transform_series(g.set_index('date')['value'], how, freq).values
             g = g[g['date'].between(start, end)] if start is not None else g
         out.append(g.dropna(subset=['value']))
     return pd.concat(out) if out else df.iloc[0:0]
@@ -155,12 +195,28 @@ def summary_table(df):
     return pd.DataFrame(rows).reindex(columns=cols)
 
 
+def headline_table(df):
+    """One row per series: latest reading, the one before, a year earlier, and where the latest
+    ranks vs the last 10 years (percentile). df is already transformed."""
+    rows = []
+    for label, g in df.sort_values('date').groupby('label', sort=False):
+        s = g.set_index('date')['value'].dropna()
+        if s.empty:
+            continue
+        latest_date = s.index[-1]
+        year_ago = s.asof(latest_date - pd.DateOffset(years=1))
+        last10 = s[s.index > latest_date - pd.DateOffset(years=10)]
+        rows.append({'Series': label, 'As of': latest_date, 'Latest': s.iloc[-1],
+                     'Prior': s.iloc[-2] if len(s) > 1 else np.nan, 'Year Ago': year_ago,
+                     '10y Pctile': (last10 <= s.iloc[-1]).mean() * 100})
+    return pd.DataFrame(rows)
+
+
 def common_frequency(df):
-    """Put a mix of weekly / monthly / quarterly series on the coarsest frequency among them
+    """Put a mix of daily / weekly / monthly / quarterly series on the coarsest frequency among them
     (period averages), so they can be compared date by date. Returns the wide frame and the
     frequency used."""
-    order = ['W', 'M', 'Q']
-    coarsest = max(df['frequency'].unique(), key=order.index)
+    coarsest = max(df['frequency'].unique(), key=FREQ_ORDER.index)
     d = df.copy()
     d['date'] = d['date'].dt.to_period(coarsest).dt.start_time
     wide = d.pivot_table(index='date', columns='label', values='value', aggfunc='mean')

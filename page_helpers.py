@@ -1,0 +1,220 @@
+"""Shared pieces for the app pages: cached data, KPI tiles, chart + headline-table panels,
+recession shading and number formatting. (Data logic lives in econ_helpers.py.)"""
+import numpy as np
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+
+import econ_helpers as eh
+
+FREQ_NAME = {'D': 'daily', 'W': 'weekly', 'M': 'monthly', 'Q': 'quarterly'}
+
+#categorical colours, always assigned in this order (dataviz skill reference palette, dark-mode steps: validated
+#for colour-blind separation between neighbours; readable on light backgrounds too). Never cycled past 8.
+PALETTE = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263']
+#diverging (e.g. returns): orange = negative, grey = zero, blue = positive (no red/green, for colour-blind readers)
+DIVERGING = [[0, '#e76624'], [0.5, '#9c9c9c'], [1, '#338ced']]
+
+
+# ---- Data (cached once per session) ------------------------------------------
+
+@st.cache_data
+def load_data():
+    return pd.read_parquet(eh.DATA_FILE)
+
+
+@st.cache_data
+def load_releases():
+    return pd.read_parquet(eh.RELEASES_FILE) if eh.RELEASES_FILE.exists() else pd.DataFrame()
+
+
+@st.cache_data
+def series_info():
+    """One row per series (label, category, frequency, units, source), indexed by series_id."""
+    return load_data().drop_duplicates('series_id').set_index('series_id')[['label', 'category', 'frequency', 'units', 'source']]
+
+
+@st.cache_data
+def get(series_id, how='levels'):
+    """One series, transformed over its full history (cached, so pages can ask freely)."""
+    df = load_data()
+    return eh.transform(df[df['series_id'] == series_id], how)
+
+
+@st.cache_data
+def get_window(series_id, how, start, end):
+    """One series transformed for a date window. Index and z-score depend on the window itself
+    (index = 100 at the window's first reading), so they can't come from the full-history version."""
+    if how in ('index', 'z'):
+        df = load_data()
+        return eh.transform(df[df['series_id'] == series_id], how, start, end)
+    g = get(series_id, how)
+    return g[g['date'].between(start, end)]
+
+
+@st.cache_data
+def recession_spans():
+    """NBER recessions as (start, end) dates, from USREC (1 = recession month)."""
+    rec = get('USREC').set_index('date')['value']
+    flag = rec.eq(1)
+    starts = rec.index[flag & ~flag.shift(1, fill_value=False)]
+    ends = rec.index[flag & ~flag.shift(-1, fill_value=False)] + pd.offsets.MonthEnd(1)
+    return list(zip(starts, ends))
+
+
+def data_pulled():
+    return f'Data pulled {load_data()["pulled_at"].max():%b %d, %Y}'
+
+
+# ---- Formatting --------------------------------------------------------------
+
+def fmt(value, f):
+    """Format a number with a spec like '{:.1f}%' or '{:+,.0f}K'; blank for missing."""
+    return '–' if value is None or pd.isna(value) else f.format(value)
+
+
+def delta_fmt(f):
+    """Format for a change: percentages change in percentage points, everything else in its own units."""
+    if f.endswith('%'):
+        decimals = f.split('.')[1][0] if '.' in f else '1'
+        return '{:+.' + decimals + 'f} pp'
+    return f.lstrip('$').replace('{:', '{:+').replace('{:++', '{:+')  # '$' dropped so a fall reads -2.51, not $-2.51
+
+
+def period(date, freq):
+    """How a reading's date is usually quoted: Q3 2026, Nov 2026, or Dec 11."""
+    if freq == 'Q':
+        return f'Q{date.quarter} {date.year}'
+    if freq == 'M':
+        return f'{date:%b %Y}'
+    return f'{date:%b %d}'
+
+
+# ---- KPI tiles (Home) --------------------------------------------------------
+
+def kpi_tile(series_id, how, title, f, good=None, scale=1, spark_years=2):
+    """One st.metric tile: latest value (in the usual headline convention), change vs the prior reading
+    (vs 5 trading days for daily data), a sparkline, and date + 10-year percentile on hover.
+    good='up' / 'down' colours the change green when it moves the good way; None leaves it grey.
+    scale multiplies values for display (e.g. 1e-6 with '{:.2f}M'). For 'diff' tiles (e.g. payroll
+    gains) the second number is the 3-month average instead, the way monthly changes are quoted."""
+    s = get(series_id, how).set_index('date')['value'].dropna() * scale
+    if s.empty:
+        st.metric(title, '–', border=True)
+        return
+    freq = series_info().loc[series_id, 'frequency']
+    back = 5 if freq == 'D' else 1
+    latest, prior = s.iloc[-1], s.iloc[-1 - back] if len(s) > back else np.nan
+    since = 'vs 1 week ago' if freq == 'D' else (f'vs {period(s.index[-1 - back], freq)}' if len(s) > back else None)
+    delta = None if pd.isna(prior) else fmt(latest - prior, delta_fmt(f))
+    if how == 'diff':
+        delta, since = fmt(s.tail(3).mean(), f), '3-month average'
+    spark = s[s.index > s.index[-1] - pd.DateOffset(years=spark_years)]
+    if freq == 'D':
+        spark = spark.resample('W').last()  # weekly points keep the sparkline light
+    last10 = s[s.index > s.index[-1] - pd.DateOffset(years=10)]
+    pctile = (last10 <= latest).mean() * 100
+    st.metric(
+        f'{title} · {period(s.index[-1], freq)}',
+        fmt(latest, f),
+        delta=delta,
+        delta_color={'up': 'normal', 'down': 'inverse'}.get(good, 'off'),
+        delta_description=since,
+        help=f'{series_info().loc[series_id, "label"]} ({eh.TRANSFORMS[how][0].lower()}). '
+             f'Higher than {pctile:.0f}% of readings in the last 10 years. Source: '
+             f'{series_info().loc[series_id, "source"]} `{series_id}`.',
+        chart_data=spark.round(3).tolist(), chart_type='line', border=True,
+    )
+
+
+def tile_row(tiles, per_row=4):
+    """Lay tiles out in rows of `per_row` columns."""
+    for i in range(0, len(tiles), per_row):
+        cols = st.columns(per_row)
+        for col, t in zip(cols, tiles[i:i + per_row]):
+            with col:
+                kpi_tile(*t)
+
+
+# ---- Charts ------------------------------------------------------------------
+
+def add_recessions(fig, start, end):
+    """Grey bands for NBER recessions inside the chart's date range."""
+    for s, e in recession_spans():
+        if e >= start and s <= end:
+            fig.add_vrect(x0=max(s, start), x1=min(e, end), fillcolor='grey', opacity=0.15, line_width=0, layer='below')
+
+
+def line_chart(df, start, end, y_title='', kind='line', ref=None, height=360):
+    """Plotly chart of a long frame (date / value / label) with recession shading, a zero line when the
+    data crosses zero, and optional reference lines, e.g. ref={'2% target': 2}.
+    kind: 'line', 'bar', or 'bar_first' (first series as bars, the rest as lines, e.g. GDP + nowcast)."""
+    labels = list(dict.fromkeys(df['label']))  # series order = colour order
+    colors = dict(zip(labels, PALETTE))
+    if kind == 'bar':
+        fig = px.bar(df, x='date', y='value', color='label', barmode='group', color_discrete_map=colors)
+    elif kind == 'bar_first' and labels:
+        fig = px.bar(df[df['label'] == labels[0]], x='date', y='value', color='label', color_discrete_map=colors)
+        for lab in labels[1:]:
+            g = df[df['label'] == lab].sort_values('date')
+            fig.add_trace(go.Scatter(x=g['date'], y=g['value'], name=lab, mode='lines+markers',
+                                     line=dict(color=colors[lab], width=2), marker=dict(size=8)))
+    else:
+        fig = px.line(df, x='date', y='value', color='label', color_discrete_map=colors)
+        fig.update_traces(line=dict(width=2))
+    fig.update_traces(hovertemplate='%{x|%b %d, %Y}<br>%{y:,.2f}')
+    add_recessions(fig, start, end)
+    if len(df) and df['value'].min() <= 0 <= df['value'].max():
+        fig.add_hline(y=0, line_width=1, line_color='grey', opacity=0.7)
+    for name, y in (ref or {}).items():
+        fig.add_hline(y=y, line_width=1, line_dash='dot', line_color='grey',
+                      annotation_text=name, annotation_position='top left')
+    fig.update_layout(xaxis_title=None, yaxis_title=y_title, legend_title=None, height=height,
+                      legend=dict(orientation='h', yanchor='top', y=-0.1, xanchor='left', x=0),
+                      hovermode='x unified', margin=dict(t=10, b=10, l=10, r=10))
+    fig.update_xaxes(range=[start, end])
+    return fig
+
+
+# ---- Chart + table panels (Deep Dive) ----------------------------------------
+
+def headline_frame(series, f, start=None, end=None):
+    """Headline table for a panel: one row per (series_id, how, short name). Window transforms
+    (index, z-score) use the panel's dates; everything else uses full history."""
+    rows = []
+    for sid, how, name in series:
+        data = get_window(sid, how, start, end) if how in ('index', 'z') else get(sid, how)
+        t = eh.headline_table(data.assign(label=name))
+        if how in ('index', 'z'):
+            t['10y Pctile'] = np.nan  # would only rank within the window, so leave it out
+        if len(t):
+            freq = series_info().loc[sid, 'frequency']
+            t['As of'] = t['As of'].map(lambda d: period(d, freq))
+            rows.append(t)
+    if not rows:
+        return pd.DataFrame()
+    t = pd.concat(rows)
+    for c in ['Latest', 'Prior', 'Year Ago']:
+        t[c] = t[c].map(lambda v: fmt(v, f))
+    return t[['Series', 'Latest', 'Prior', 'Year Ago', '10y Pctile', 'As of']]
+
+
+def panel(title, caption, series, f, start, end, y_title='', kind='line', ref=None):
+    """One deep-dive row: chart on the left (2/3), headline numbers on the right (1/3).
+    series: list of (series_id, transform, short name)."""
+    if title:
+        st.markdown(f'#### {title}')
+    if caption:
+        st.caption(caption)
+    left, right = st.columns([3, 2], vertical_alignment='center')
+    df = pd.concat([get_window(sid, how, start, end).assign(label=name) for sid, how, name in series])
+    with left:
+        st.plotly_chart(line_chart(df, start, end, y_title, kind, ref), width='stretch', theme='streamlit')
+    with right:
+        st.dataframe(headline_frame(series, f, start, end), hide_index=True, width='stretch',
+                     column_config={'Series': st.column_config.TextColumn(width='medium'),
+                                    **{c: st.column_config.TextColumn(width='small') for c in ['Latest', 'Prior', 'Year Ago', 'As of']},
+                                    '10y Pctile': st.column_config.ProgressColumn(
+                                        '10y %ile', min_value=0, max_value=100, format='%.0f',
+                                        help='Where the latest reading ranks vs the last 10 years (100 = highest)')})

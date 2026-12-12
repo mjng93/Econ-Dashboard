@@ -1,0 +1,5 @@
+# Same approach as the NBA site: no [theme] colours, so each viewer's light/dark choice is kept.
+
+[client]
+# hide developer menu items (rerun, clear cache, deploy) from visitors; settings and theme switch stay
+toolbarMode = "viewer"

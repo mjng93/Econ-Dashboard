@@ -94,3 +94,118 @@ COMPUTSA,Housing Completions,Housing,M,Thous. of Units,FRED
 HOUST,Housing Starts,Housing,M,Thous. of Units,FRED
 WEI,Weekly Economic Index (Dallas Fed),Financial Conditions & Activity,W,Index,FRED
 STLFSI4,St. Louis Fed Financial Stress Index,Financial Conditions & Activity,W,Index,FRED
+PAYEMS,Nonfarm Payrolls,Employment,M,Thous. Persons,FRED
+CES0500000003,Average Hourly Earnings (All Private),Employment,M,$ per Hour,FRED
+CIVPART,Labor Force Participation Rate,Employment,M,%,FRED
+JTSQUR,Quits Rate (JOLTS),Employment,M,Rate,FRED
+IC4WSA,Initial Claims (4-Week Avg.),Employment,W,Number,FRED
+ECIALLCIV,Employment Cost Index (Total Comp.),Employment,Q,Index: Dec 2005=100,FRED
+SAHMREALTIME,Sahm Rule Recession Indicator,Recession Indicators,M,Percentage Points,FRED
+USREC,NBER Recession (1 = recession),Recession Indicators,M,+1 or 0,FRED
+CUSR0000SAH1,CPI - Shelter,Inflation,M,Index 1982-1984=100,FRED
+CUSR0000SEHA,CPI - Rent of Primary Residence,Inflation,M,Index 1982-1984=100,FRED
+CUSR0000SASL2RS,"CPI - Services Less Rent of Shelter (""Supercore"")",Inflation,M,Index Dec 1982=100,FRED
+PPIFIS,PPI - Final Demand,Inflation,M,Index Nov 2009=100,FRED
+MICH,Inflation Expectations: 1-Year (UM),Inflation,M,%,FRED
+T5YIFR,Inflation Expectations: 5y5y Forward,Inflation,D,%,FRED
+T10YIE,Breakeven Inflation: 10-Year,Inflation,D,%,FRED
+A191RL1Q225SBEA,"Real GDP Growth (QoQ Annualized, BEA)",GDP,Q,% Chg. from Preceding Period,FRED
+GDPNOW,GDPNow (Atlanta Fed Nowcast),GDP,Q,% Chg. at Annual Rate,FRED
+CP,Corporate Profits (After Tax),GDP,Q,Bil. $,FRED
+RRSFS,Real Retail & Food Services Sales,Consumption,M,Mil. 1982-84 CPI Adjusted $,FRED
+TOTALSL,Consumer Credit Outstanding,Income & Debt,M,Mil. U.S. $,FRED
+DFEDTARU,Fed Funds Target (Upper Bound),Rates,D,%,FRED
+DFF,Fed Funds Effective Rate,Rates,D,%,FRED
+SOFR,SOFR,Rates,D,%,FRED
+DGS1MO,Treasury 1-Month,Rates,D,%,FRED
+DGS3MO,Treasury 3-Month,Rates,D,%,FRED
+DGS6MO,Treasury 6-Month,Rates,D,%,FRED
+DGS1,Treasury 1-Year,Rates,D,%,FRED
+DGS2,Treasury 2-Year,Rates,D,%,FRED
+DGS3,Treasury 3-Year,Rates,D,%,FRED
+DGS5,Treasury 5-Year,Rates,D,%,FRED
+DGS7,Treasury 7-Year,Rates,D,%,FRED
+DGS10,Treasury 10-Year,Rates,D,%,FRED
+DGS20,Treasury 20-Year,Rates,D,%,FRED
+DGS30,Treasury 30-Year,Rates,D,%,FRED
+T10Y2Y,Yield Curve: 10y - 2y,Rates,D,%,FRED
+T10Y3M,Yield Curve: 10y - 3m,Rates,D,%,FRED
+DFII10,Real Yield: 10-Year TIPS,Rates,D,%,FRED
+THREEFYTP10,Term Premium: 10-Year (NY Fed ACM),Rates,D,%,FRED
+DAAA,Corporate Yield: Moody's Aaa,Credit,D,%,FRED
+DBAA,Corporate Yield: Moody's Baa,Credit,D,%,FRED
+BAMLC0A0CM,Credit Spread: Investment Grade OAS,Credit,D,%,FRED
+BAMLC0A4CBBB,Credit Spread: BBB OAS,Credit,D,%,FRED
+BAMLH0A0HYM2,Credit Spread: High Yield OAS,Credit,D,%,FRED
+BAMLC0A1CAAAEY,Corporate Yield: AAA Effective (ICE),Credit,D,%,FRED
+BAMLC0A4CBBBEY,Corporate Yield: BBB Effective (ICE),Credit,D,%,FRED
+BAMLH0A0HYM2EY,Corporate Yield: High Yield Effective (ICE),Credit,D,%,FRED
+NFCI,Chicago Fed Financial Conditions Index,Financial Conditions & Activity,W,Index,FRED
+NASDAQ100,Nasdaq 100,Markets - Indices,D,Index,FRED
+NASDAQCOM,Nasdaq Composite,Markets - Indices,D,"Index Feb 5, 1971=100",FRED
+VIXCLS,VIX (Volatility),Markets - Indices,D,Index,FRED
+DTWEXBGS,U.S. Dollar Index (Broad),Markets - Currencies & Commodities,D,Index Jan 2006=100,FRED
+DCOILWTICO,Oil: WTI Crude,Markets - Currencies & Commodities,D,$ per Barrel,FRED
+CBBTCUSD,Bitcoin (Coinbase),Markets - Currencies & Commodities,D,U.S. $,FRED
+MORTGAGE30US,Mortgage Rate: 30-Year Fixed,Housing,W,%,FRED
+MORTGAGE15US,Mortgage Rate: 15-Year Fixed,Housing,W,%,FRED
+OBMMIJUMBO30YF,Mortgage Rate: 30-Year Jumbo,Housing,D,%,FRED
+OBMMIC30YF,Mortgage Rate: 30-Year Conforming,Housing,D,%,FRED
+OBMMIFHA30YF,Mortgage Rate: 30-Year FHA,Housing,D,%,FRED
+ACTLISCOUUS,Active Home Listings,Housing,M,Level,FRED
+MSACSR,New Homes: Months' Supply,Housing,M,Months' Supply,FRED
+WALCL,Fed Balance Sheet (Total Assets),Money & Fed,W,Mil. U.S. $,FRED
+M2SL,M2 Money Supply,Money & Fed,M,Bil. $,FRED
+^GSPC,S&P 500,Markets - Indices,D,Index,Yahoo
+^DJI,Dow Jones Industrial Average,Markets - Indices,D,Index,Yahoo
+^RUT,Russell 2000 (Small Caps),Markets - Indices,D,Index,Yahoo
+VEU,International Stocks ex-US (VEU),Markets - Indices,D,$,Yahoo
+GC=F,Gold (Futures),Markets - Currencies & Commodities,D,$ per oz,Yahoo
+XLK,Sector: Info Tech (XLK),Markets - Sectors (ETFs),D,$,Yahoo
+XLC,Sector: Communication Services (XLC),Markets - Sectors (ETFs),D,$,Yahoo
+XLY,Sector: Consumer Discretionary (XLY),Markets - Sectors (ETFs),D,$,Yahoo
+XLP,Sector: Consumer Staples (XLP),Markets - Sectors (ETFs),D,$,Yahoo
+XLV,Sector: Health Care (XLV),Markets - Sectors (ETFs),D,$,Yahoo
+XLF,Sector: Financials (XLF),Markets - Sectors (ETFs),D,$,Yahoo
+XLE,Sector: Energy (XLE),Markets - Sectors (ETFs),D,$,Yahoo
+XLI,Sector: Industrials (XLI),Markets - Sectors (ETFs),D,$,Yahoo
+XLB,Sector: Materials (XLB),Markets - Sectors (ETFs),D,$,Yahoo
+XLU,Sector: Utilities (XLU),Markets - Sectors (ETFs),D,$,Yahoo
+XLRE,Sector: Real Estate (XLRE),Markets - Sectors (ETFs),D,$,Yahoo
+XHB,Sector: Homebuilders (XHB),Markets - Sectors (ETFs),D,$,Yahoo
+AAPL,Apple (AAPL) · Tech,Markets - Stocks,D,$,Yahoo
+MSFT,Microsoft (MSFT) · Tech,Markets - Stocks,D,$,Yahoo
+NVDA,NVIDIA (NVDA) · Tech,Markets - Stocks,D,$,Yahoo
+CRM,Salesforce (CRM) · Tech,Markets - Stocks,D,$,Yahoo
+GOOGL,Alphabet (GOOGL) · Comm.,Markets - Stocks,D,$,Yahoo
+META,Meta (META) · Comm.,Markets - Stocks,D,$,Yahoo
+NFLX,Netflix (NFLX) · Comm.,Markets - Stocks,D,$,Yahoo
+DIS,Disney (DIS) · Comm.,Markets - Stocks,D,$,Yahoo
+AMZN,Amazon (AMZN) · Cons. Disc.,Markets - Stocks,D,$,Yahoo
+TSLA,Tesla (TSLA) · Cons. Disc.,Markets - Stocks,D,$,Yahoo
+HD,Home Depot (HD) · Cons. Disc.,Markets - Stocks,D,$,Yahoo
+WMT,Walmart (WMT) · Cons. Staples,Markets - Stocks,D,$,Yahoo
+COST,Costco (COST) · Cons. Staples,Markets - Stocks,D,$,Yahoo
+PG,Procter & Gamble (PG) · Cons. Staples,Markets - Stocks,D,$,Yahoo
+TGT,Target (TGT) · Cons. Staples,Markets - Stocks,D,$,Yahoo
+LLY,Eli Lilly (LLY) · Health,Markets - Stocks,D,$,Yahoo
+UNH,UnitedHealth (UNH) · Health,Markets - Stocks,D,$,Yahoo
+JNJ,Johnson & Johnson (JNJ) · Health,Markets - Stocks,D,$,Yahoo
+JPM,JPMorgan (JPM) · Financials,Markets - Stocks,D,$,Yahoo
+V,Visa (V) · Financials,Markets - Stocks,D,$,Yahoo
+BRK-B,Berkshire Hathaway (BRK-B) · Financials,Markets - Stocks,D,$,Yahoo
+COF,Capital One (COF) · Financials,Markets - Stocks,D,$,Yahoo
+XOM,Exxon Mobil (XOM) · Energy,Markets - Stocks,D,$,Yahoo
+CVX,Chevron (CVX) · Energy,Markets - Stocks,D,$,Yahoo
+CAT,Caterpillar (CAT) · Industrials,Markets - Stocks,D,$,Yahoo
+GE,GE Aerospace (GE) · Industrials,Markets - Stocks,D,$,Yahoo
+UPS,UPS (UPS) · Industrials,Markets - Stocks,D,$,Yahoo
+LIN,Linde (LIN) · Materials,Markets - Stocks,D,$,Yahoo
+NEE,NextEra Energy (NEE) · Utilities,Markets - Stocks,D,$,Yahoo
+PLD,Prologis (PLD) · Real Estate,Markets - Stocks,D,$,Yahoo
+SHOP,Shopify (SHOP) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
+EBAY,eBay (EBAY) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
+ETSY,Etsy (ETSY) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
+W,Wayfair (W) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
+Z,Zillow (Z) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
+UBER,Uber (UBER) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo

@@ -1,5 +1,6 @@
-streamlit==1.46.1
+streamlit==1.68.0
 pandas>=2.2
 pyarrow
 plotly
 requests
+yfinance

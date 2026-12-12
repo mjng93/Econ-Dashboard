@@ -1,3 +1,5 @@
+setwd("C:/Users/Michael/Dropbox/Files/Projects/econ_data/Econ-Dashboard")
+
 source("econ_data.R", local=T)
 source("econ_module.R", local=T) 
 

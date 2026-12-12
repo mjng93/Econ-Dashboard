@@ -206,11 +206,11 @@ fred$date=as.Date(fred$date)
 
 #Zillow Housing Prices : https://www.zillow.com/research/data/; download from this site and save as zvhi_monthyear.csv
 
-zillow=read.csv("zhvi_dec2020.csv",stringsAsFactors = F)
+zillow=read.csv("zhvi_feb2021.csv",stringsAsFactors = F)
 zillow=subset(zillow,SizeRank<=35)
 zillow=subset(zillow,select=-c(RegionID,RegionType,StateName,SizeRank))
 zillow.long=reshape2::melt(zillow,id.vars=c("RegionName"))
-zillow.long$variable=as.Date(gsub("X","",zillow.long$variable,ignore.case = T),format="%Y.%m.%d")
+zillow.long$variable=as.Date(gsub("X","",zillow.long$variable,ignore.case = T),format="%m.%d.%Y")
 zillow.main=reshape2::dcast(zillow.long,variable~RegionName,value.var="value")
 colnames(zillow.main)[1]="date"
 zillow.main$date=as.Date(as.yearmon(zillow.main$date))

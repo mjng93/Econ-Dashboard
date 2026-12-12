@@ -7,6 +7,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import ai_summary as ai
+import fed_watch as fw
+import research as rs
 import econ_helpers as eh
 
 FREQ_NAME = {'D': 'daily', 'W': 'weekly', 'M': 'monthly', 'Q': 'quarterly'}
@@ -72,7 +74,9 @@ def _seen_files():
 def reload_if_refreshed():
     """The scheduled refresh replaces the data files while the app runs. When their timestamps change,
     drop every cached copy so all pages read the new data (called once per page view, from app.py)."""
-    stamp = tuple(f.stat().st_mtime if f.exists() else 0 for f in [eh.DATA_FILE, eh.RELEASES_FILE, ai.SUMMARY_FILE])
+    stamp = tuple(f.stat().st_mtime if f.exists() else 0 for f in [eh.DATA_FILE, eh.RELEASES_FILE, ai.SUMMARY_FILE,
+                                                                rs.RESEARCH_FILE, rs.PICKS_FILE,
+                                                                fw.FED_FILE, fw.CALENDAR_FILE])
     seen = _seen_files()
     if seen['stamp'] not in (None, stamp):
         st.cache_data.clear()
@@ -82,6 +86,34 @@ def reload_if_refreshed():
 @st.cache_data
 def load_summary():
     return ai.load()
+
+
+@st.cache_data
+def load_fed():
+    return fw.load(), fw.load_calendar()
+
+
+def next_fomc(fed):
+    """The next FOMC meeting (decision day today or later), or None."""
+    today = pd.Timestamp.today().normalize()
+    upcoming = [m for m in (fed or {}).get('meetings', []) if pd.Timestamp(m['decision_date']) >= today]
+    return upcoming[0] if upcoming else None
+
+
+@st.cache_data
+def load_research():
+    return rs.load(), rs.load_picks()
+
+
+def research_item(r, why=None):
+    """One research item: linked title, source line, Claude's takeaway (or the abstract if not tagged yet)."""
+    text_or_blank = lambda x: x if isinstance(x, str) else ''
+    meta = ' · '.join(x for x in [r.source, text_or_blank(r.kind), f'{r.date:%b %d, %Y}', text_or_blank(r.authors)[:90]] if x)
+    text = why or (r.takeaway if isinstance(r.get('takeaway'), str) and r.takeaway else
+                   (text_or_blank(r.abstract)[:300] + ('…' if len(text_or_blank(r.abstract)) > 300 else '')))
+    clean = lambda t: t.replace('$', r'\$').replace('~', r'\~')
+    tags = ' '.join(f':gray-badge[{t.strip()}]' for t in (r.get('sections') or '').split(',') if t.strip())
+    st.markdown(f'**[{clean(r.title)}]({r.url})**  \n:gray[{clean(meta)}]  \n{clean(text)}' + (f'  \n{tags}' if tags else ''))
 
 
 def summary_box(paragraphs, s, headline=None):

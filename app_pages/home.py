@@ -30,6 +30,21 @@ if len(rel):
         others = len(week) - len(shown)
         st.info('🗓️ **New this week:** ' + ' · '.join(items) + (f' · plus {others} other series' if others else ''))
 
+# --- coming up: headline releases in the next 7 days, and the next Fed meeting ------------------------
+fed, calendar = ph.load_fed()
+coming = []
+if len(calendar):
+    labels = ph.series_info().reindex(headline)['label'].dropna()
+    soon = calendar[(calendar['date'] <= pd.Timestamp.today().normalize() + pd.Timedelta(days=7))
+                    & calendar['series'].apply(lambda s: any(l in s for l in labels))]
+    coming = [f"**{r.release}** ({r.date:%a %b %d})" for r in soon.drop_duplicates('release').itertuples()]
+meeting = ph.next_fomc(fed)
+if meeting:
+    days = (pd.Timestamp(meeting['decision_date']) - pd.Timestamp.today().normalize()).days
+    coming.append(f"**FOMC decision** ({meeting['label']}, in {days} days{', with projections' if meeting['sep'] else ''})")
+if coming:
+    st.info('📅 **Coming up:** ' + ' · '.join(coming), icon=None)
+
 # --- tiles --------------------------------------------------------------------------------------
 for section, tiles in HOME_TILES.items():
     st.subheader(section)

@@ -93,6 +93,26 @@ def returns_lines(df, category, strip=''):
     return [f'- {label.replace(strip, "")}: YTD {r.ytd:+.1f}%, 1-yr {r.yoy:+.1f}%' for label, r in t.iterrows()]
 
 
+def fed_lines():
+    """Next FOMC meeting, the latest SEP medians vs the prior SEP, and the read of the latest statement."""
+    import fed_watch as fw
+    fed = fw.load()
+    if not fed:
+        return []
+    today = pd.Timestamp.today().normalize()
+    nxt = next((m for m in fed['meetings'] if pd.Timestamp(m['decision_date']) >= today), None)
+    out = [f"- Next FOMC decision: {nxt['label']}" + (' (with new projections)' if nxt['sep'] else '')] if nxt else []
+    t = pd.DataFrame(fed['sep']['rows'])
+    out.append(f"- FOMC median projections, SEP of {fed['sep']['latest_sep']} (previous SEP {fed['sep']['prior_sep']} in brackets):")
+    for name, g in t.groupby('series', sort=False):
+        latest = g[g.which == 'latest'].set_index('year')['value']
+        prior = g[g.which == 'prior'].set_index('year')['value']
+        out.append(f'  - {name}: ' + ', '.join(f'{y} {v:.1f} [{prior.get(y, float("nan")):.1f}]' for y, v in latest.items()))
+    if fed.get('statement', {}).get('read'):
+        out.append(f"- Latest FOMC statement ({fed['statement']['date']}), what changed: {fed['statement']['read']}")
+    return out
+
+
 def fact_sheet(df, releases=None, today=None):
     """Everything the summaries may draw on, as text. Every number Claude quotes should be in here."""
     today = pd.Timestamp(today or pd.Timestamp.today()).normalize()
@@ -106,7 +126,8 @@ def fact_sheet(df, releases=None, today=None):
         if len(week):
             out += ['', '## Released in the last 7 days'] + [
                 f'- {r.label} ({when(r.latest_date, r.frequency)} data, released {r.released:%a %b %d})' for r in week.itertuples()]
-    custom = {'yield_curve': lambda: yield_curve_lines(df),
+    custom = {'fed_watch': lambda: fed_lines(),
+              'yield_curve': lambda: yield_curve_lines(df),
               'sectors': lambda: ['- S&P 500 sector ETFs (and homebuilders):'] + returns_lines(df, 'Markets - Sectors (ETFs)', 'Sector: '),
               'stocks': lambda: ['- Large stocks:'] + returns_lines(df, 'Markets - Stocks')}
     for section, panels in DEEP_DIVE.items():

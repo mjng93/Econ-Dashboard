@@ -7,6 +7,7 @@ import plotly.express as px
 import streamlit as st
 
 import econ_helpers as eh
+import fed_watch as fw
 import page_helpers as ph
 from sections import DEEP_DIVE
 
@@ -29,8 +30,50 @@ summary = ph.load_summary()
 if summary and summary['sections'].get(section):
     ph.summary_box([summary['sections'][section]], summary)
 
+#research Claude tagged to this section in the last 60 days, most important first
+research, _ = ph.load_research()
+if 'sections' in research and research['relevant'].notna().any():
+    related = research[(research['relevant'] == True) & research['sections'].fillna('').str.contains(section, regex=False)
+                       & (research['date'] >= pd.Timestamp.today() - pd.Timedelta(days=60))]
+    if len(related):
+        with st.expander(f'📚 Related research ({len(related)} in the last 60 days, top 5 shown)'):
+            for _, r in related.sort_values(['importance', 'date'], ascending=False).head(5).iterrows():
+                ph.research_item(r)
+
 
 # --- custom panels --------------------------------------------------------------------------------
+def fed_watch():
+    st.markdown('#### 🏛️ Fed watch')
+    fed, calendar = ph.load_fed()
+    if not fed:
+        st.caption('No Fed data yet: run `python refresh.py`.')
+        return
+    meeting, sep = ph.next_fomc(fed), fed['sep']
+    days = (pd.Timestamp(meeting['decision_date']) - pd.Timestamp.today().normalize()).days if meeting else None
+    st.caption((f"Next FOMC decision: **{meeting['label']}** (in {days} days{', with new projections' if meeting['sep'] else ''}). "
+                if meeting else '') + f"Median projections from the Summary of Economic Projections of "
+               f"{pd.Timestamp(sep['latest_sep']):%b %d, %Y}, with the change from {pd.Timestamp(sep['prior_sep']):%B}'s in brackets.")
+    left, right = st.columns([3, 2])
+    with left:
+        t = pd.DataFrame(sep['rows'])
+        latest = t[t['which'] == 'latest'].pivot_table(index='series', columns='year', values='value')
+        prior = t[t['which'] == 'prior'].pivot_table(index='series', columns='year', values='value').reindex_like(latest)
+        cell = lambda v, d: '' if pd.isna(v) else f'{v:.1f}' + ('' if pd.isna(d) or abs(d) < 0.05 else f' ({d:+.1f})')
+        show = pd.DataFrame({c: [cell(v, d) for v, d in zip(latest[c], latest[c] - prior[c])] for c in latest.columns},
+                            index=latest.index).reindex(list(fw.SEP_SERIES.values()))
+        show.index.name = 'Median projection (%)'
+        st.dataframe(show, width='stretch')
+    with right:
+        stmt = fed.get('statement', {})
+        with st.container(border=True):
+            st.markdown(f"**What changed in the {pd.Timestamp(stmt['date']):%B %d} statement**" if stmt.get('date') else '**FOMC statement**')
+            if stmt.get('read'):
+                st.markdown(stmt['read'].replace('$', r'\$'))
+                st.caption(f"✨ Read by Claude Opus 5.5 against the previous statement. [Full statement]({stmt['url']})")
+            elif stmt.get('url'):
+                st.markdown(f"[Read the statement]({stmt['url']}) (Claude's summary appears once an Anthropic API key is set up.)")
+
+
 def yield_curve():
     st.markdown('#### Treasury yield curve')
     st.caption('Yield by maturity today vs 3 months, 1 year and 2 years ago. An upward slope is normal; '
@@ -106,7 +149,7 @@ def stocks():
                      column_config={'Price': st.column_config.NumberColumn(format='$%.2f')})
 
 
-CUSTOM = {'yield_curve': yield_curve, 'sectors': sectors, 'stocks': stocks}
+CUSTOM = {'fed_watch': fed_watch, 'yield_curve': yield_curve, 'sectors': sectors, 'stocks': stocks}
 
 # --- render the section --------------------------------------------------------------------------
 for item in DEEP_DIVE[section]:

@@ -4,7 +4,7 @@ always matches what's on screen.
 
 Home tile:        (series_id, transform, title, number format, good direction[, scale])
 Deep Dive panel:  (title, caption, [(series_id, transform, short name), ...], number format, y-axis title, extras)
-                  or the name of a custom panel drawn in deep_dive.py ('yield_curve', 'sectors', 'stocks')
+                  or the name of a custom panel drawn in deep_dive.py ('fed_watch', 'yield_curve', 'sectors', 'stocks')
 """
 
 HOME_TILES = {
@@ -136,6 +136,7 @@ DEEP_DIVE = {
          [('WHLSLRIRSA', 'levels', 'Wholesale inventories / sales')], '{:.2f}', 'Ratio', {}),
     ],
     'Rates & Credit': [
+        'fed_watch',
         'yield_curve',
         ('Policy rate and Treasuries', 'The Fed sets the overnight rate; markets set the rest.',
          [('DFEDTARU', 'levels', 'Fed funds (upper)'), ('DGS2', 'levels', '2-year'), ('DGS10', 'levels', '10-year'),

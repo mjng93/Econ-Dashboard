@@ -11,3 +11,8 @@ data/raw/
 data/summaries.json
 data/refresh_status.json
 data/*.tmp
+data/research.parquet
+data/research_picks.json
+data/fed_watch.json
+data/calendar.parquet
+data/release_ids.json

@@ -1,10 +1,12 @@
-"""Daily refresh: pull every series, rebuild the release dates, then write the AI summaries.
+"""Daily refresh: pull every series, rebuild the release dates, update the research feed, Fed watch and release
+calendar, then write the AI summaries.
 The same steps as notebooks/01_data_pull.ipynb (without the EDA), as one script for the scheduler.
 
     python refresh.py                 # run everything now
     python refresh.py --if-due        # what the scheduler runs: skips unless today's run is due (see is_due)
     python refresh.py --skip-pull     # summaries only, from the data already saved
-    python refresh.py --skip-summary  # data only
+    python refresh.py --skip-summary  # data only (plus research)
+    python refresh.py --skip-research # no research feed
     python refresh.py --dry-run       # pull and print the fact sheet, but don't call Claude or save anything
 
 Guards: the data file is only replaced if the pull looks complete (see check_pull), so a FRED or
@@ -20,6 +22,8 @@ import pandas as pd
 
 import ai_summary as ai
 import econ_helpers as eh
+import fed_watch as fw
+import research as rs
 
 STATUS_FILE = eh.DATA_DIR / 'refresh_status.json'
 START_HOUR = 7       # first run of the day from 7:00 (local time)
@@ -161,6 +165,7 @@ def main():
     p.add_argument('--if-due', action='store_true', help='skip unless today\'s run is due')
     p.add_argument('--skip-pull', action='store_true')
     p.add_argument('--skip-summary', action='store_true')
+    p.add_argument('--skip-research', action='store_true')
     p.add_argument('--dry-run', action='store_true', help='print the fact sheet; no Claude call, nothing saved')
     args = p.parse_args()
 
@@ -185,6 +190,27 @@ def main():
             steps['pull'] = f'failed: {e}'[:300]
             ok = False
 
+    #research feed: new papers from the Fed, NBER, Brookings, PIIE, AEA; Claude tags them if there's a key.
+    #A source being down is logged, not a failure (the rest still update)
+    if not args.skip_research and not args.dry_run:
+        try:
+            failed_sources = rs.update(ai.anthropic_client() if ai.have_key() else None, log=log)
+            steps['research'] = 'ok' + (f' (sources down: {failed_sources})' if failed_sources else '')
+        except Exception as e:
+            traceback.print_exc()
+            steps['research'] = f'failed: {e}'[:300]
+            ok = False
+
+    #Fed watch + release calendar (before the summaries, which quote them)
+    if not args.skip_research and not args.dry_run:
+        try:
+            fw.update(ai.anthropic_client() if ai.have_key() else None, log=log)
+            steps['fed_watch'] = 'ok'
+        except Exception as e:
+            traceback.print_exc()
+            steps['fed_watch'] = f'failed: {e}'[:300]
+            ok = False
+
     #summaries run even if the pull failed (from the saved data), unless there is nothing new to say.
     #No Anthropic key yet: skip them without failing the run (the pages just leave them out)
     if not args.skip_summary and not args.dry_run and not ai.have_key():
@@ -199,7 +225,7 @@ def main():
             steps['summary'] = f'failed: {e}'[:300]
             ok = False
 
-    if not (args.dry_run or args.skip_pull or args.skip_summary):  # only a full run counts as the day's run
+    if not (args.dry_run or args.skip_pull or args.skip_summary or args.skip_research):  # only a full run counts as the day's run
         record(status, ok, steps)
     log(f'refresh {"done" if ok else "FAILED"}: {steps}')
 

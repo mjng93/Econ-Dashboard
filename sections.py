@@ -299,7 +299,7 @@ DEEP_DIVE = {
     ],
     'Regional': [
         'state_map',
-        ('⭐ Maryland & DC: unemployment', 'Your home turf vs the nation (BLS, seasonally adjusted). DC\'s rate runs high '
+        ('⭐ Maryland & DC: unemployment', 'The DC region vs the nation (BLS, seasonally adjusted). DC\'s rate runs high '
          'partly because it is all city; the Washington metro area is lower.',
          [('UNRATE', 'levels', 'United States'), ('MDUR', 'levels', 'Maryland'), ('DCUR', 'levels', 'District of Columbia')],
          PCT, '%', {}),

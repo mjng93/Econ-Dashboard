@@ -173,8 +173,8 @@ def fetch_all(known=()):
 # ---- Claude: tag new items, pick the week's best -------------------------------------------------
 
 TAG_SYSTEM = f"""You screen new economics research for a dashboard read by business executives and economists
-(U.S. macro, labor, inflation, consumers, business, rates, credit, markets and housing), run by the data lead of an
-e-commerce marketplace. Give extra weight to work on AI and its economic effects (adoption, productivity, jobs,
+(U.S. macro, labor, inflation, consumers, business, rates, credit, markets and housing), with a focus on tech and
+e-commerce. Give extra weight to work on AI and its economic effects (adoption, productivity, jobs,
 investment and data centers), technology firms, online platforms and marketplaces, e-commerce, pricing and
 digital consumers. arXiv preprints are not peer reviewed: count them as relevant when they bring data or careful
 empirical work on these topics, and drop purely technical machine-learning papers with no economic angle.
@@ -237,7 +237,7 @@ def tag_items(items, client, batch=25):
 PICKS_SYSTEM = """You pick this week's five most worthwhile reads in new economics research for business executives
 and economists. Prefer new evidence on live questions (inflation, the Fed, the labor market, AI and productivity,
 tariffs and trade, housing, consumers, financial stability), a mix of sources, and work a busy reader would
-regret missing. The reader runs data at an e-commerce marketplace, so include at least one pick on AI, tech,
+regret missing. Many readers work in tech and e-commerce, so include at least one pick on AI, tech,
 platforms or e-commerce when a good one exists. For each pick write one sentence on why it matters now, from the takeaway given; no new facts."""
 
 

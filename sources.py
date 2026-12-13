@@ -79,6 +79,7 @@ PANELS = {
     'global_snapshot': ([('BIS: policy rates', 'https://data.bis.org/topics/CBPOL'), ('BIS: consumer prices', 'https://data.bis.org/topics/CPI')], []),
     'hyperscaler_capex': ([], ['acemoglu_ai', 'jcurve']),
     'big_tech': ([], []),
+    'anthropic': ([('Anthropic IPO prospectus and filings (SEC EDGAR)', 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=2130357&type=&dateb=&owner=include&count=40')], []),
     'ecommerce_companies': ([], ['p2p']),
     'productivity_eras': ([('BLS: Productivity and Costs', 'https://www.bls.gov/productivity/')], ['fernald', 'syverson', 'jcurve']),
     #tuple panels (matched by title in ph.panel)

@@ -419,6 +419,10 @@ def line_chart(df, start, end, y_title='', kind='line', ref=None, height=360, ev
                       legend=dict(orientation='h', yanchor='top', y=-0.1, xanchor='left', x=0),
                       hovermode='x unified', margin=dict(t=10, b=10, l=10, r=10))
     fig.update_xaxes(range=[start, end])
+    if kind == 'stack':
+        # stacked bars: show only the segment under the cursor (a unified box over 5+ parts hides the chart)
+        fig.update_traces(hovertemplate='<b>%{fullData.name}</b><br>%{x|%b %Y}: %{y:,.2f}<extra></extra>')
+        fig.update_layout(hovermode='closest')
     if kind == 'line' and 1 < len(labels) <= 4:
         end_labels(fig, df, colors, f)
     if events:

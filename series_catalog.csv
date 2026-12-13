@@ -495,6 +495,7 @@ TFP_UTIL,Utilization-Adjusted TFP Growth (Fernald),Long Run,Q,% ann.,SF Fed
 TFP_UTIL_4Q,Utilization-Adjusted TFP Growth (Fernald 4-qtr avg),Long Run,Q,% ann.,SF Fed
 ORCL,Oracle (ORCL) · Tech,Markets - Stocks,D,$,Yahoo
 AVGO,Broadcom (AVGO) · Tech,Markets - Stocks,D,$,Yahoo
+ANT,Anthropic (ANT) · Tech,Markets - Stocks,D,$,Yahoo
 MELI,MercadoLibre (MELI) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
 CPNG,Coupang (CPNG) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
 CHWY,Chewy (CHWY) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo

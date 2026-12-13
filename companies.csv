@@ -2,7 +2,7 @@ ticker,name,cik,domain,groups
 AAPL,Apple,320193,apple.com,Big Tech
 MSFT,Microsoft,789019,microsoft.com,Big Tech;Hyperscaler
 NVDA,NVIDIA,1045810,nvidia.com,Big Tech
-GOOGL,Alphabet,1652044,abc.xyz,Big Tech;Hyperscaler
+GOOGL,Alphabet (Google),1652044,google.com,Big Tech;Hyperscaler
 AMZN,Amazon,1018724,amazon.com,Big Tech;Hyperscaler;E-commerce
 META,Meta,1326801,meta.com,Big Tech;Hyperscaler
 TSLA,Tesla,1318605,tesla.com,Big Tech
@@ -15,3 +15,4 @@ W,Wayfair,1616707,wayfair.com,E-commerce
 CHWY,Chewy,1766502,chewy.com,E-commerce
 CPNG,Coupang,1834584,coupang.com,E-commerce
 DASH,DoorDash,1792789,doordash.com,E-commerce
+ANT,Anthropic,2130357,anthropic.com,Big Tech;AI

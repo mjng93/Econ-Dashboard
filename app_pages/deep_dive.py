@@ -544,6 +544,49 @@ def hyperscaler_capex():
                    "is going back into the build-out.")
 
 
+ANT_IPO = (pd.Timestamp('2026-11-19'), 83.0)  # Nasdaq listing date and IPO price
+
+
+def anthropic():
+    """Anthropic since its Nov 2026 IPO: price vs the IPO price, plus its SEC results once it files a 10-Q."""
+    st.markdown('#### Anthropic (ANT) since its IPO')
+    if 'ANT' not in ph.series_info().index or ph.get('ANT').empty:
+        st.caption('No ANT prices yet: run `python refresh.py`.')
+        return
+    ipo_date, ipo_px = ANT_IPO
+    px_ = ph.get('ANT')
+    last, d = px_['value'].iloc[-1], px_['date'].iloc[-1]
+    fin, comp = ph.load_financials()
+    has_fin = not fin.empty and (fin['ticker'] == 'ANT').any()
+    st.caption(f"Listed on Nasdaq on Nov 19, 2026 at ${ipo_px:.0f} a share, raising about $81B, the largest IPO on record. "
+               f"Latest close ${last:,.2f} ({(last / ipo_px - 1) * 100:+.0f}% vs the IPO price). "
+               + ('Results below are from its 10-Q/10-K filings, standardized like the other companies.' if has_fin else
+                  'No quarterly results filed yet (its first 10-Q is due in early 2027); revenue, margins, EPS, P/E and market cap '
+                  'will appear here, in the Big Tech scorecard and on the Companies page automatically once it files.'))
+    left, right = st.columns([3, 2], vertical_alignment='center')
+    with left:
+        df = px_[px_['date'] >= ipo_date].assign(label='Anthropic (ANT)')
+        fig = ph.line_chart(df, ipo_date - pd.Timedelta(days=1), d + pd.Timedelta(days=1), '$ per share',
+                            ref={f'IPO price ${ipo_px:.0f}': ipo_px})
+        st.plotly_chart(fig, width='stretch', theme='streamlit')
+    with right:
+        r = ph.returns('ANT') or {}
+        rows = [('Latest close', f'${last:,.2f}'), ('vs IPO price', f'{(last / ipo_px - 1) * 100:+.1f}%'),
+                ('Since-IPO high', f"${px_.loc[px_['date'] >= ipo_date, 'value'].max():,.2f}"),
+                ('Since-IPO low', f"${px_.loc[px_['date'] >= ipo_date, 'value'].min():,.2f}")]
+        rows += [(k, f'{r[k]:+.1f}%') for k in ['1D', '1W', '1M'] if pd.notna(r.get(k))]
+        if has_fin:
+            s = co.scorecard(fin, ['ANT']).iloc[0]
+            for label, col, f in [('Quarter', 'Quarter', '{}'), ('Revenue $B', 'Revenue $B', '{:,.1f}'),
+                                  ('Rev. YoY %', 'Rev. YoY %', '{:+.1f}'), ('Op. margin %', 'Op. margin %', '{:.1f}'),
+                                  ('EPS (TTM) $', 'EPS (TTM) $', '{:.2f}'), ('Mkt cap $B', 'Mkt cap $B', '{:,.0f}'),
+                                  ('P/E (TTM)', 'P/E (TTM)', '{:.1f}')]:
+                if pd.notna(s.get(col)):
+                    rows.append((label, f.format(s[col])))
+        st.dataframe(pd.DataFrame(rows, columns=['', f'As of {d:%b %d}']), hide_index=True, width='stretch',
+                     height=ph.table_height(len(rows)))
+
+
 def company_panel(key):
     """Scorecard for one group in companies.csv: growth and margin charts, then a table with logos."""
     group = COMPANY_PANELS[key]
@@ -631,7 +674,7 @@ CUSTOM = {'recession_risk': recession_risk, 'inflation_nowcast': inflation_nowca
           'market_moves': market_moves, 'beveridge': beveridge, 'vu_phillips': vu_phillips, 'quits_wages': quits_wages,
           'gdp_mix': gdp_mix, 'jobs_mix': jobs_mix, 'state_map': state_map, 'metro_homes': metro_homes,
           'global_snapshot': global_snapshot, 'hyperscaler_capex': hyperscaler_capex,
-          'big_tech': lambda: company_panel('big_tech'), 'ecommerce_companies': lambda: company_panel('ecommerce_companies'),
+          'big_tech': lambda: company_panel('big_tech'), 'anthropic': anthropic, 'ecommerce_companies': lambda: company_panel('ecommerce_companies'),
           'productivity_eras': productivity_eras}
 
 #series behind each custom panel, for its source line (stocks gets its own inside the panel)
@@ -645,7 +688,7 @@ CUSTOM_SERIES = {
     'jobs_mix': [i for g in MIX_GROUPS.values() for i in g[1]],
     'state_map': _cat('Regional - State Unemployment') + _cat('Regional - State Payrolls') + _cat('Regional - State Home Prices'),
     'metro_homes': ['ZHVI_United_States'], 'global_snapshot': [v for c in COUNTRIES.values() for v in c.values() if v and v != 'USD'],
-    'hyperscaler_capex': ['CO_HYPERSCALERS_CAPEX', 'GDP'], 'big_tech': ['CO_AMZN_REVENUE'],
+    'hyperscaler_capex': ['CO_HYPERSCALERS_CAPEX', 'GDP'], 'big_tech': ['CO_AMZN_REVENUE'], 'anthropic': ['ANT'],
     'ecommerce_companies': ['CO_AMZN_REVENUE'], 'productivity_eras': ['OPHNFB', 'TFP_UTIL'],
 }
 
@@ -655,7 +698,7 @@ CUSTOM_TITLES = {'fed_watch': 'Fed watch', 'yield_curve': 'Yield curve', 'sector
                  'recession_risk': 'Recession probability', 'inflation_nowcast': 'Inflation nowcast', 'market_moves': 'Market moves',
                  'beveridge': 'Beveridge curve', 'vu_phillips': 'Phillips curve', 'quits_wages': 'Quits and wages',
                  'gdp_mix': 'GDP by industry', 'jobs_mix': 'Jobs by sector', 'state_map': 'State map', 'metro_homes': 'Metro home prices',
-                 'global_snapshot': 'Global snapshot', 'hyperscaler_capex': 'Hyperscaler capex', 'big_tech': 'Big Tech scorecard',
+                 'global_snapshot': 'Global snapshot', 'hyperscaler_capex': 'Hyperscaler capex', 'big_tech': 'Big Tech scorecard', 'anthropic': 'Anthropic',
                  'ecommerce_companies': 'E-commerce scorecard', 'productivity_eras': 'Productivity by era'}
 title_of = lambda item: (f"Revisions ({item.split(':')[1]})" if item.startswith('revisions:') else CUSTOM_TITLES.get(item, item)) \
     if isinstance(item, str) else item[0]

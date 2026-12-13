@@ -7,7 +7,7 @@ Deep Dive panel:  (title, caption, [(series_id, transform, short name), ...], nu
                   or the name of a custom panel drawn in deep_dive.py ('fed_watch', 'yield_curve', 'sectors', 'stocks',
                   'recession_risk', 'inflation_nowcast', 'revisions:<series_id>', 'beveridge', 'vu_phillips',
                   'quits_wages', 'market_moves', 'gdp_mix', 'jobs_mix', 'state_map', 'metro_homes', 'global_snapshot',
-                  'hyperscaler_capex', 'big_tech', 'ecommerce_companies', 'productivity_eras')
+                  'hyperscaler_capex', 'big_tech', 'anthropic', 'ecommerce_companies', 'productivity_eras')
 extras: kind='line' | 'bar' | 'bar_first' | 'stack', ref={name: y}, table='headline' | 'returns'.
 Chart rule: changes over a quarter or less (MoM, QoQ, monthly job gains) are bars; YoY and levels are lines.
 """
@@ -189,12 +189,15 @@ DEEP_DIVE = {
     'Tech & AI': [
         'hyperscaler_capex',
         'big_tech',
+        'anthropic',
         ('Tech investment and GDP growth', 'How many percentage points of real GDP growth (annual rate) came from '
          'business investment in information processing equipment (computers, servers, chips, networking) and in '
          'software, the national-accounts footprint of the AI build-out. Much of the hardware is imported, so part '
-         'of the boost is offset in net exports.',
-         [('Y034RY2Q224SBEA', 'levels', 'Information processing equipment'), ('B985RY2Q224SBEA', 'levels', 'Software')],
-         '{:+.2f}', 'pp of GDP growth', dict(kind='bar')),
+         'of the boost is offset in net exports. Grey line = total real GDP growth, for scale: the bars are gross '
+         'contributions, so in a quarter where they rival the line, other parts of the economy (imports included) netted to little.',
+         [('A191RL1Q225SBEA', 'levels', 'Real GDP growth (total)'),
+          ('Y034RY2Q224SBEA', 'levels', 'Information processing equipment'), ('B985RY2Q224SBEA', 'levels', 'Software')],
+         '{:+.2f}', '% / pp, annual rate', dict(kind='stack')),
         ('Tech investment', 'Real business investment, % change from a year earlier.',
          [('Y034RX1Q020SBEA', 'yoy', 'Info. processing equipment'), ('B985RX1Q020SBEA', 'yoy', 'Software'),
           ('A679RX1Q020SBEA', 'yoy', 'Both')], PCT, 'YoY %', {}),
@@ -218,10 +221,11 @@ DEEP_DIVE = {
         ('Big Tech valuations', 'P/E ratio: share price at each quarter end (latest close for the current quarter) over '
          'diluted EPS for the last four reported quarters, from SEC filings and Yahoo prices (split-adjusted).',
          [('CO_NVDA_PE_TTM', 'levels', 'NVIDIA'), ('CO_MSFT_PE_TTM', 'levels', 'Microsoft'), ('CO_AAPL_PE_TTM', 'levels', 'Apple'),
-          ('CO_GOOGL_PE_TTM', 'levels', 'Alphabet'), ('CO_AMZN_PE_TTM', 'levels', 'Amazon'), ('CO_META_PE_TTM', 'levels', 'Meta')],
+          ('CO_GOOGL_PE_TTM', 'levels', 'Alphabet (Google)'), ('CO_AMZN_PE_TTM', 'levels', 'Amazon'), ('CO_META_PE_TTM', 'levels', 'Meta'),
+          ('CO_ANT_PE_TTM', 'levels', 'Anthropic')],
          '{:.1f}x', 'P/E (x)', {}),
         ('Big Tech stocks', 'Indexed to 100 at the start of the selected period.',
-         [('NVDA', 'index', 'NVIDIA'), ('MSFT', 'index', 'Microsoft'), ('AAPL', 'index', 'Apple'), ('GOOGL', 'index', 'Alphabet'),
+         [('NVDA', 'index', 'NVIDIA'), ('MSFT', 'index', 'Microsoft'), ('AAPL', 'index', 'Apple'), ('GOOGL', 'index', 'Alphabet (Google)'),
           ('AMZN', 'index', 'Amazon'), ('META', 'index', 'Meta'), ('AVGO', 'index', 'Broadcom'), ('SMH', 'index', 'Chip stocks (SMH)')],
          '{:.1f}', 'Index (start = 100)', dict(table='returns')),
     ],

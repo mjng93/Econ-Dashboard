@@ -162,6 +162,19 @@ def global_lines(df):
     return out
 
 
+def anthropic_lines(df):
+    """Anthropic's stock since its Nov 19, 2026 IPO at $83 (its results come through company_lines once it files)."""
+    import companies as co
+    s = df[df['series_id'] == 'ANT'].set_index('date')['value'].dropna()
+    if s.empty:
+        return []
+    line = (f'- Anthropic (ANT), IPO Nov 19, 2026 at $83: last close ${s.iloc[-1]:,.2f} on {s.index[-1]:%b %d} '
+            f'({(s.iloc[-1] / 83 - 1) * 100:+.0f}% vs IPO price; since-IPO high ${s.max():,.2f}, low ${s.min():,.2f}).')
+    if 'ANT' not in set(co.load()['ticker']):
+        line += ' No quarterly results filed yet (first 10-Q due early 2027).'
+    return [line]
+
+
 def company_lines(group):
     """Latest quarter per company in a companies.csv group, from the standardized SEC table."""
     import companies as co
@@ -190,7 +203,7 @@ def hyperscaler_lines(df):
     yago = s.asof(d - pd.DateOffset(years=1))
     gdp = df[df['series_id'] == 'GDP'].set_index('date')['value'].sort_index()
     share = last * 4 / gdp.asof(d) * 100 if len(gdp) else float('nan')
-    return ([f'- Combined hyperscaler capex (Microsoft, Alphabet, Amazon, Meta, Oracle), {pd.Period(d, "Q")}: ${last:,.1f}B '
+    return ([f'- Combined hyperscaler capex (Microsoft, Alphabet (Google), Amazon, Meta, Oracle), {pd.Period(d, "Q")}: ${last:,.1f}B '
              f'(a year earlier ${yago:,.1f}B, {(last / yago - 1) * 100:+.0f}%); at an annual rate {share:.1f}% of nominal GDP']
             + company_lines('Hyperscaler'))
 
@@ -282,6 +295,7 @@ def fact_sheet(df, releases=None, today=None):
               'global_snapshot': lambda: global_lines(df),
               'hyperscaler_capex': lambda: hyperscaler_lines(df),
               'big_tech': lambda: company_lines('Big Tech'),
+              'anthropic': lambda: anthropic_lines(df),
               'ecommerce_companies': lambda: company_lines('E-commerce'),
               'productivity_eras': lambda: productivity_era_lines(df)}
     for section, panels in DEEP_DIVE.items():

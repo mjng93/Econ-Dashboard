@@ -362,12 +362,12 @@ DEEP_DIVE = {
     ],
     'Long Run': [
         ('The neutral rate of interest (r*)', 'r* is the real interest rate that neither speeds up nor slows the economy. '
-         'Holston-Laubach-Williams estimate it from GDP, inflation and rates (NY Fed, quarterly); the FOMC\'s own read is '
+         'The NY Fed estimates it each quarter from GDP, inflation and rates (its Holston-Laubach-Williams model); the FOMC\'s own read is '
          'its longer-run funds rate minus 2% inflation (SEP median, since 2012). The 10-year TIPS yield is a market cousin. '
          'Real fed funds above r* = restrictive policy.',
-         [('HLW_RSTAR_US', 'levels', 'HLW r* (NY Fed)'), ('FED_LR_REAL', 'levels', 'FOMC longer-run real rate'),
+         [('HLW_RSTAR_US', 'levels', 'NY Fed r*'), ('FED_LR_REAL', 'levels', 'FOMC longer-run real rate'),
           ('DFII10', 'levels', '10-year TIPS yield')], '{:.2f}%', '%', {}),
-        ('r* around the world', 'Holston-Laubach-Williams estimates for the U.S., Canada and the euro area.',
+        ('r* around the world', 'NY Fed estimates for the U.S., Canada and the euro area (Holston-Laubach-Williams model, updated quarterly).',
          [('HLW_RSTAR_US', 'levels', '🇺🇸 United States'), ('HLW_RSTAR_CA', 'levels', '🇨🇦 Canada'),
           ('HLW_RSTAR_EA', 'levels', '🇪🇺 Euro area')], '{:.2f}%', '%', {}),
         ('Unemployment vs its natural rate (u*)', 'u* is the unemployment rate consistent with stable inflation. CBO\'s '
@@ -375,11 +375,11 @@ DEEP_DIVE = {
          [('UNRATE', 'levels', 'Unemployment rate'), ('NROU', 'levels', 'CBO u*'), ('UNRATEMDLR', 'levels', 'FOMC longer run')],
          PCT, '%', {}),
         ('Output gap', 'How far real GDP is above (+) or below (-) its potential, % of potential: CBO\'s potential GDP and '
-         'the Holston-Laubach-Williams estimate.',
-         [('OUTPUT_GAP_CBO', 'levels', 'vs CBO potential'), ('HLW_GAP_US', 'levels', 'HLW estimate')], '{:+.1f}%', '% of potential', {}),
-        ('Trend growth', 'The economy\'s sustainable growth rate: HLW\'s trend growth, CBO potential GDP growth (YoY) and '
+         'the NY Fed\'s estimate (from its r* model).',
+         [('OUTPUT_GAP_CBO', 'levels', 'vs CBO potential'), ('HLW_GAP_US', 'levels', 'NY Fed estimate')], '{:+.1f}%', '% of potential', {}),
+        ('Trend growth', 'The economy\'s sustainable growth rate: the NY Fed\'s trend growth estimate, CBO potential GDP growth (YoY) and '
          'the FOMC\'s longer-run GDP growth median.',
-         [('HLW_G_US', 'levels', 'HLW trend growth'), ('GDPPOT', 'yoy', 'CBO potential growth'),
+         [('HLW_G_US', 'levels', 'NY Fed trend growth'), ('GDPPOT', 'yoy', 'CBO potential growth'),
           ('GDPC1MDLR', 'levels', 'FOMC longer run')], PCT, '%', {}),
         'productivity_eras',
         ('Productivity growth', 'Output per hour in the nonfarm business sector (BLS), % YoY, and the SF Fed\'s '

@@ -486,11 +486,11 @@ ULCNFB,Unit Labor Costs: Nonfarm Business,Long Run,Q,Index 2017=100,FRED
 COMPRNFB,Real Hourly Compensation: Nonfarm Business,Long Run,Q,Index 2017=100,FRED
 FED_LR_REAL,Fed Longer-Run Real Rate (funds rate minus PCE inflation),Long Run,Q,%,Derived
 OUTPUT_GAP_CBO,Output Gap (CBO potential),Long Run,Q,% of potential,Derived
-HLW_RSTAR_US,r* (Holston-Laubach-Williams): United States,Long Run,Q,%,NY Fed
-HLW_RSTAR_CA,r* (Holston-Laubach-Williams): Canada,Long Run,Q,%,NY Fed
-HLW_RSTAR_EA,r* (Holston-Laubach-Williams): Euro Area,Long Run,Q,%,NY Fed
-HLW_G_US,Trend Growth (Holston-Laubach-Williams): United States,Long Run,Q,% ann.,NY Fed
-HLW_GAP_US,Output Gap (Holston-Laubach-Williams): United States,Long Run,Q,%,NY Fed
+HLW_RSTAR_US,NY Fed r* (Holston-Laubach-Williams model): United States,Long Run,Q,%,NY Fed
+HLW_RSTAR_CA,NY Fed r* (Holston-Laubach-Williams model): Canada,Long Run,Q,%,NY Fed
+HLW_RSTAR_EA,NY Fed r* (Holston-Laubach-Williams model): Euro Area,Long Run,Q,%,NY Fed
+HLW_G_US,NY Fed Trend Growth (Holston-Laubach-Williams model): United States,Long Run,Q,% ann.,NY Fed
+HLW_GAP_US,NY Fed Output Gap (Holston-Laubach-Williams model): United States,Long Run,Q,%,NY Fed
 TFP_UTIL,Utilization-Adjusted TFP Growth (Fernald),Long Run,Q,% ann.,SF Fed
 TFP_UTIL_4Q,Utilization-Adjusted TFP Growth (Fernald 4-qtr avg),Long Run,Q,% ann.,SF Fed
 ORCL,Oracle (ORCL) · Tech,Markets - Stocks,D,$,Yahoo

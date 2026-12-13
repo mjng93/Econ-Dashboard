@@ -16,6 +16,9 @@ import sources as src
 import companies as co
 import nowcasts as nc
 import econ_helpers as eh
+from sections import DEEP_DIVE, GOOD_DIRECTION, HOME_TILES, MARKET_MOVES
+
+HOME_GOOD = {(t[0], t[1]): t[4] for tiles in HOME_TILES.values() for t in tiles}  # (series, transform) -> good direction
 
 FREQ_NAME = {'D': 'daily', 'W': 'weekly', 'M': 'monthly', 'Q': 'quarterly'}
 
@@ -154,6 +157,134 @@ def sync_from_cloud(every=600):
     if time.time() - last['at'] > every or not eh.DATA_FILE.exists():
         last['at'] = time.time()
         cloud.sync_down(s)
+
+
+def home_section(series_id):
+    """The Deep Dive section that charts a series (first match), for links from Home."""
+    for section, panels in DEEP_DIVE.items():
+        for p in panels:
+            if not isinstance(p, str) and any(sid == series_id for sid, *_ in p[2]):
+                return section
+    return 'Markets'
+
+
+@st.cache_data(ttl=3600)
+def week_changes(days=7):
+    """What changed in the last `days`: headline data releases, market moves and company filings, each scored by
+    how unusual the move is for that series (z = change / typical change over the last 10 years).
+    Returns dicts: text, z, good (True / False / None = neutral), section. Biggest first."""
+    today = pd.Timestamp.today().normalize()
+    since = today - pd.Timedelta(days=days)
+    info, rel, out = series_info(), load_releases(), []
+    new = set(rel.loc[rel['released'] >= since, 'series_id']) if len(rel) else set()
+
+    #data releases: Home tiles that had a new reading (markets handled below)
+    for tiles in HOME_TILES.values():
+        for sid, how, title, f, good, *_ in tiles:
+            if how == 'ytd' or sid not in info.index:
+                continue
+            s = get(sid, how).set_index('date')['value'].dropna()
+            if len(s) < 30:
+                continue
+            freq, last, d = info.loc[sid, 'frequency'], s.iloc[-1], s.index[-1]
+            if freq in ('D', 'W'):  # fast series: the change over the week, vs typical weekly changes
+                if d < since:
+                    continue
+                prior = s.asof(d - pd.Timedelta(days=days))
+                hist = s.resample('W').last().diff()
+                when, vs = f'{d:%b %d}', 'a week earlier'
+            else:                   # monthly / quarterly: the new reading vs the one before
+                if sid not in new:
+                    continue
+                prior, hist = s.iloc[-2], s.diff()
+                when, vs = period(d, freq), 'the prior reading'
+            hist = hist[hist.index >= d - pd.DateOffset(years=10)].dropna()
+            chg = last - prior
+            if pd.isna(chg) or not len(hist) or not hist.std():
+                continue
+            out.append({'text': f'**{title}** {fmt(last, f)} ({when}), {"up" if chg > 0 else "down" if chg < 0 else "unchanged"} '
+                                f'from {fmt(prior, f)} {vs}',
+                        'z': chg / hist.std(), 'good': None if chg == 0 else (chg > 0) == (good == 'up'),
+                        'section': home_section(sid)})
+
+    #markets: the week's % move in the big indices and the tracked company stocks, vs typical weekly moves
+    _, comp = load_financials()
+    stocks = list(MARKET_MOVES) + [(t, n) for t, n in zip(comp['ticker'], comp['name']) if t in info.index]
+    neutral = {'DTWEXBGS', 'DCOILWTICO', 'GC=F', 'CBBTCUSD'}  # up is neither good nor bad
+    for sid, name in stocks:
+        if sid not in info.index:
+            continue
+        s = get(sid).set_index('date')['value'].dropna()
+        if len(s) < 60 or s.index[-1] < since:
+            continue
+        ret = (s.iloc[-1] / s.asof(s.index[-1] - pd.Timedelta(days=days)) - 1) * 100
+        weekly = s.resample('W').last().pct_change(fill_method=None).mul(100)
+        weekly = weekly[weekly.index >= s.index[-1] - pd.DateOffset(years=10)].dropna()
+        if pd.isna(ret) or len(weekly) < 20:
+            continue
+        out.append({'text': f'**{name}** {ret:+.1f}% this week', 'z': ret / weekly.std(), 'ticker': sid, 'kind': 'stock', 'ret': ret,
+                    'good': None if sid in neutral else ret > 0,
+                    'section': 'Tech & AI' if sid in set(comp['ticker']) and 'E-commerce' not in comp.set_index('ticker').at[sid, 'groups']
+                    else 'E-commerce' if sid in set(comp['ticker']) else 'Markets'})
+
+    #earnings: companies that filed a 10-Q / 10-K this week; scored 2.5-3 so they sit near the top without swamping the rest
+    fin, comp = load_financials()
+    if len(fin):
+        filed = fin.groupby('ticker')['filed'].max()
+        for t in filed[filed >= since].index:
+            sc = co.scorecard(fin, [t])
+            if sc.empty:
+                continue
+            r, groups = sc.iloc[0], comp.set_index('ticker').at[t, 'groups']
+            name = comp.set_index('ticker').at[t, 'name']
+            yoy = r['Rev. YoY %']
+            out.append({'ticker': t, 'kind': 'earnings',
+                        'text': f'**{name}** reported {r["Quarter"]}: revenue ${r["Revenue $B"]:,.1f}B'
+                                + (f' ({yoy:+.0f}% YoY)' if pd.notna(yoy) else '')
+                                + (f', operating margin {r["Op. margin %"]:.0f}%' if pd.notna(r['Op. margin %']) else ''),
+                        'z': 2.5 if pd.isna(yoy) else min(3.0, max(2.5, abs(yoy) / 10)), 'good': None if pd.isna(yoy) else yoy > 0,
+                        'section': 'E-commerce' if 'E-commerce' in groups and 'Big Tech' not in groups else 'Tech & AI'})
+    #a company that reported: fold its stock move into the earnings line rather than listing it twice
+    for e in [x for x in out if x.get('ticker') and x.get('kind') == 'earnings']:
+        move = next((x for x in out if x.get('ticker') == e['ticker'] and x.get('kind') == 'stock'), None)
+        if move:
+            e['text'] += f'; stock {move["ret"]:+.1f}% this week'
+            out.remove(move)
+    return sorted(out, key=lambda x: -abs(x['z']))
+
+
+def changes_box(n=6):
+    """Home: the week's biggest moves, each with a link to its Deep Dive section."""
+    items = [x for x in week_changes() if abs(x['z']) >= 1][:n]
+    if not items:
+        return
+    with st.container(border=True):
+        st.markdown('#### 🔄 What changed this week')
+        st.caption('The biggest moves of the last 7 days (new data, markets, earnings), ranked by how unusual each is for '
+                   'that series. Green = good news, red = bad, grey = neither.')
+        for i, x in enumerate(items):
+            color = 'gray' if x['good'] is None else 'green' if x['good'] else 'red'
+            arrow = '▲' if x['z'] > 0 else '▼'
+            flag = ' :gray-badge[unusually large]' if abs(x['z']) >= 2 and 'reported' not in x['text'] else ''
+            left, right = st.columns([5, 1], vertical_alignment='center')
+            left.markdown(f':{color}[{arrow}] {x["text"]}{flag}')
+            try:
+                right.page_link('app_pages/deep_dive.py', label=f'{x["section"]} →', query_params={'section': x['section']})
+            except st.errors.StreamlitAPIException:  # page opened outside the app's navigation (tests)
+                right.markdown(f'[{x["section"]} →](/deep_dive?section={x["section"].replace("&", "%26")})')
+
+
+def style():
+    """App-wide CSS. On phones: hide the Plotly toolbar (it sits on top of the bars), tighten the page margins
+    and shrink the page titles so the first chart is on the first screen."""
+    st.markdown("""<style>
+@media (max-width: 640px) {
+  .modebar-container { display: none !important; }
+  [data-testid="stMainBlockContainer"] { padding-left: 0.8rem; padding-right: 0.8rem; padding-top: 2.5rem; }
+  h1 { font-size: 2rem !important; }
+  h4 { font-size: 1.15rem !important; }
+}
+</style>""", unsafe_allow_html=True)
 
 
 def analytics():
@@ -433,7 +564,7 @@ def line_chart(df, start, end, y_title='', kind='line', ref=None, height=360, ev
 
 # ---- Chart + table panels (Deep Dive) ----------------------------------------
 
-def headline_frame(series, f, start=None, end=None):
+def headline_frame(series, f, start=None, end=None, good=None):
     """Headline table for a panel: one row per (series_id, how, short name). Window transforms
     (index, z-score) use the panel's dates; everything else uses full history."""
     rows = []
@@ -443,6 +574,7 @@ def headline_frame(series, f, start=None, end=None):
         if how in ('index', 'z'):
             t['10y Pctile'] = np.nan  # would only rank within the window, so leave it out
         if len(t):
+            t['_good'] = good or HOME_GOOD.get((sid, how))  # panel's direction, else the Home tile's, else none
             freq = series_info().loc[sid, 'frequency']
             t['As of'] = t['As of'].map(lambda d: period(d, freq))
             rows.append(t)
@@ -451,10 +583,24 @@ def headline_frame(series, f, start=None, end=None):
     t = pd.concat(rows)
     for c in ['Latest', 'Prior', 'Year Ago']:
         t[c] = t[c].map(lambda v: fmt(v, f))
-    return t[['Series', 'Latest', 'Prior', 'Year Ago', '10y Pctile', 'As of']]
+    return t.reset_index(drop=True)[['Series', 'Latest', 'Prior', 'Year Ago', '10y Pctile', 'As of', '_good']]
 
 
 HORIZONS = eh.HORIZONS
+
+
+def pctile_tint(v, good):
+    """Background for a 10-year percentile: blue when the reading is unusually good, orange when unusually bad,
+    stronger toward the extremes; neutral purple (extremeness only) when the panel has no clear good direction."""
+    if pd.isna(v):
+        return ''
+    x = (v - 50) / 50
+    if good is None:
+        return f'background-color: rgba(152,135,239,{0.30 * abs(x) ** 1.5:.2f})'
+    x = x if good == 'up' else -x
+    if abs(x) < 0.2:
+        return ''
+    return f'background-color: rgba({GOOD if x > 0 else BAD},{0.08 + 0.32 * abs(x):.2f})'
 
 
 def table_height(rows):
@@ -512,10 +658,20 @@ def panel(title, caption, series, f, start, end, y_title='', kind='line', ref=No
         if table == 'returns':
             returns_table(series)
         else:
-            st.dataframe(headline_frame(series, f, start, end), hide_index=True, width='stretch',
-                         column_config={'Series': st.column_config.TextColumn(width='medium'),
-                                        **{c: st.column_config.TextColumn(width='small') for c in ['Latest', 'Prior', 'Year Ago', 'As of']},
-                                        '10y Pctile': st.column_config.ProgressColumn(
-                                            '10y %ile', min_value=0, max_value=100, format='%.0f', color='#8a8f98',
-                                            help='Where the latest reading ranks vs the last 10 years (100 = highest)')})
+            t = headline_frame(series, f, start, end, GOOD_DIRECTION.get(title))
+            if t.empty:
+                st.caption('No data in this window.')
+            else:
+                styled = t.style.format({'10y Pctile': '{:.0f}'}, na_rep='–').apply(
+                    lambda col: [pctile_tint(v, g) for v, g in zip(col, t['_good'])], subset=['10y Pctile'])
+                st.dataframe(styled, hide_index=True, width='stretch',
+                             column_order=['Series', 'Latest', 'Prior', 'Year Ago', '10y Pctile', 'As of'],
+                             column_config={'Series': st.column_config.TextColumn(width=200),
+                                            **{c: st.column_config.TextColumn(width=66) for c in ['Latest', 'Prior', 'As of']},
+                                            'Year Ago': st.column_config.TextColumn('Yr ago', width=66),
+                                            '10y Pctile': st.column_config.Column(
+                                                '10y %ile', width=66,
+                                                help='Where the latest reading ranks vs the last 10 years (100 = highest). '
+                                                     'Blue = unusually good, orange = unusually bad (darker = more extreme); '
+                                                     'purple where higher is neither clearly good nor bad.')})
     source_caption([sid for sid, *_ in series], panel=title)

@@ -19,6 +19,9 @@ summary = ph.load_summary()
 if summary:
     ph.summary_box(summary['home'], summary, headline=summary['headline'])
 
+# --- what changed this week: the biggest moves in data, markets and earnings, linked to Deep Dive ---
+ph.changes_box()
+
 # --- what came out this week ---------------------------------------------------------------------
 rel = ph.load_releases()
 if len(rel):
@@ -29,7 +32,7 @@ if len(rel):
     if len(shown):
         items = [f"**{r.label}** ({ph.period(r.latest_date, r.frequency)}, out {r.released:%a %b %d})" for r in shown.itertuples()]
         others = len(week) - len(shown)
-        st.info('🗓️ **New this week:** ' + ' · '.join(items) + (f' · plus {others} other series' if others else ''))
+        st.caption('🗓️ **Also out this week:** ' + ' · '.join(items) + (f' · plus {others} other series' if others else ''))
 
 # --- coming up: headline releases in the next 7 days, and the next Fed meeting ------------------------
 fed, calendar = ph.load_fed()

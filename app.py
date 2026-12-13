@@ -38,6 +38,7 @@ st.set_page_config(page_title='Economic and Business Data', page_icon='📈', la
 ph.sync_from_cloud()      # hosted app: fetch the morning's files from S3 (does nothing locally)
 ph.reload_if_refreshed()  # pick up the morning refresh without restarting the app
 ph.analytics()            # hosted app: Google Analytics, if GA_ID is set in secrets
+ph.style()                # app-wide CSS (phone layout)
 
 pages = [
     st.Page('app_pages/home.py', title='Home', icon='🏠', default=True),

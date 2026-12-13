@@ -11,14 +11,16 @@ import econ_helpers as eh
 import fed_watch as fw
 import page_helpers as ph
 import companies as co
-from sections import (COMPANY_PANELS, COUNTRIES, DEEP_DIVE, HOME_METROS, HOME_STATES, MARKET_MOVES, MIX_GROUPS,
+from sections import (COMPANY_PANELS, COUNTRIES, DEEP_DIVE, EVENT_SECTIONS, HOME_METROS, HOME_STATES, MARKET_MOVES, MIX_GROUPS,
                       SECTION_ICONS, SECTOR_NOTES)
 
 st.title('🔎 Deep Dive')
 
 # --- controls -----------------------------------------------------------------------------------
 #sections get the full width (11 of them); period and chart markers share the row below
-section = st.segmented_control('Section', list(DEEP_DIVE), default='Growth', label_visibility='collapsed',
+_asked = st.query_params.get('section')  # links from Home's 'What changed' open a section
+section = st.segmented_control('Section', list(DEEP_DIVE), default=_asked if _asked in DEEP_DIVE else 'Growth',
+                               label_visibility='collapsed',
                                format_func=lambda s: f'{SECTION_ICONS.get(s, "")} {s}') or 'Growth'
 c1, c2 = st.columns([1, 1])
 with c1:
@@ -28,7 +30,9 @@ end = ph.load_data()['date'].max()
 start = {'1Y': end - pd.DateOffset(years=1), '2Y': end - pd.DateOffset(years=2), '5Y': end - pd.DateOffset(years=5),
          '10Y': end - pd.DateOffset(years=10), 'Since 2000': pd.Timestamp('2000-01-01'), 'Max': pd.Timestamp('1947-01-01')}[span]
 with c2:
-    EV = st.pills('Markers', ph.MARKERS, selection_mode='multi', default=['Major events'], label_visibility='collapsed',
+    #event lines help read macro series; on company, regional and global charts they're mostly clutter, so off there
+    EV = st.pills('Markers', ph.MARKERS, selection_mode='multi', default=['Major events'] if section in EVENT_SECTIONS else [],
+                  label_visibility='collapsed',
                   help='Dotted lines mark major events (hover the label for detail; the list is in events.csv). '
                        'Triangles mark every Fed rate hike or cut.')
 st.caption('Grey bands are NBER recessions. Tables: the latest reading, the one before, a year earlier, and where the '
@@ -630,7 +634,11 @@ def company_panel(key):
             'P/S (TTM)': '{:.1f}', 'Stock YTD %': '{:+.1f}'}
     styled = ph.shade(t.style.format(fmts, na_rep='–'),
                       {'Rev. YoY %': 'up', 'Margin chg. (pp)': 'up', 'Stock YTD %': 'up'})
+    #8 columns fit a laptop without scrolling; the rest one click away
+    short = ['Logo', 'Company', 'Revenue $B', 'Rev. YoY %', 'Op. margin %', 'EPS (TTM) $', 'Mkt cap $B', 'P/E (TTM)', 'Stock YTD %']
+    show_all = st.toggle('All columns (quarter, margin change, FCF, P/S, filings)', key=f'all_cols_{key}')
     st.dataframe(styled, hide_index=True, width='stretch', height=ph.table_height(len(t)),
+                 column_order=None if show_all else short,
                  column_config={'Logo': st.column_config.ImageColumn('', width='small'),
                                 'Filings': st.column_config.LinkColumn('Filings', display_text='SEC ↗', width='small'),
                                 'Margin chg. (pp)': st.column_config.Column('Margin chg.', help='Operating margin vs a year earlier, pp'),

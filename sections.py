@@ -156,10 +156,10 @@ DEEP_DIVE = {
          [('PCEC96', 'yoy', 'Total'), ('PCEDGC96', 'yoy', 'Durable goods'), ('PCENDC96', 'yoy', 'Nondurable goods'),
           ('PCESC96', 'yoy', 'Services')], PCT, 'YoY %', {}),
         ('Retail sales and e-commerce', 'Nominal retail sales; nonstore is mostly online.',
-         [('RSXFS', 'yoy', 'Retail sales (ex. food services)'), ('RSNSR', 'yoy', 'Nonstore retailers'),
+         [('RSXFS', 'yoy', 'Retail ex. food services'), ('RSNSR', 'yoy', 'Nonstore retailers'),
           ('RSFSDP', 'yoy', 'Restaurants & bars'), ('RRSFS', 'yoy', 'Real retail & food services')], PCT, 'YoY %', {}),
         ('Retail sales, month to month', 'Monthly change in nominal retail sales (the headline of the release).',
-         [('RSXFS', 'pct', 'Retail sales (ex. food services)'), ('RSNSR', 'pct', 'Nonstore retailers')], '{:.1f}%', 'MoM %',
+         [('RSXFS', 'pct', 'Retail ex. food services'), ('RSNSR', 'pct', 'Nonstore retailers')], '{:.1f}%', 'MoM %',
          dict(kind='bar')),
         'revisions:RSXFS',
         ('E-commerce share', 'Share of retail sales made online (quarterly).',
@@ -196,7 +196,7 @@ DEEP_DIVE = {
          'of the boost is offset in net exports. Grey line = total real GDP growth, for scale: the bars are gross '
          'contributions, so in a quarter where they rival the line, other parts of the economy (imports included) netted to little.',
          [('A191RL1Q225SBEA', 'levels', 'Real GDP growth (total)'),
-          ('Y034RY2Q224SBEA', 'levels', 'Information processing equipment'), ('B985RY2Q224SBEA', 'levels', 'Software')],
+          ('Y034RY2Q224SBEA', 'levels', 'Info. processing equipment'), ('B985RY2Q224SBEA', 'levels', 'Software')],
          '{:+.2f}', '% / pp, annual rate', dict(kind='stack')),
         ('Tech investment', 'Real business investment, % change from a year earlier.',
          [('Y034RX1Q020SBEA', 'yoy', 'Info. processing equipment'), ('B985RX1Q020SBEA', 'yoy', 'Software'),
@@ -216,7 +216,7 @@ DEEP_DIVE = {
           ('IHLIDXUSTPCUSTSERV', 'levels', 'Customer service'), ('IHLIDXUSTPNURS', 'levels', 'Nursing')],
          '{:.1f}', 'Index (Feb 2020 = 100)', dict(ref={'Feb 2020': 100})),
         ('Tech jobs', 'Payroll jobs, % change from a year earlier.',
-         [('CES5051800001', 'yoy', 'Data centers, hosting & processing'), ('CES6054150001', 'yoy', 'Computer systems design'),
+         [('CES5051800001', 'yoy', 'Data centers & hosting'), ('CES6054150001', 'yoy', 'Computer systems design'),
           ('USINFO', 'yoy', 'Information sector')], PCT, 'YoY %', {}),
         ('Big Tech valuations', 'P/E ratio: share price at each quarter end (latest close for the current quarter) over '
          'diluted EPS for the last four reported quarters, from SEC filings and Yahoo prices (split-adjusted).',
@@ -236,7 +236,7 @@ DEEP_DIVE = {
         'ecommerce_companies',
         ('Online vs total retail sales', 'Monthly retail sales, % change from a year earlier: nonstore retailers '
          '(mostly online) vs all retail excluding food services.',
-         [('RSNSR', 'yoy', 'Nonstore retailers'), ('MRTSSM4541USS', 'yoy', 'Electronic shopping & mail order'),
+         [('RSNSR', 'yoy', 'Nonstore retailers'), ('MRTSSM4541USS', 'yoy', 'Online & mail-order stores'),
           ('RSXFS', 'yoy', 'All retail')], PCT, 'YoY %', {}),
         ('Delivery and warehousing costs', 'Producer prices for couriers & express delivery and for warehousing, % YoY: '
          'the cost of getting orders to the door.',
@@ -385,7 +385,7 @@ DEEP_DIVE = {
         ('Productivity growth', 'Output per hour in the nonfarm business sector (BLS), % YoY, and the SF Fed\'s '
          'utilization-adjusted total factor productivity (Fernald), 4-quarter average at an annual rate. TFP strips out '
          'capital deepening and how hard firms run their workers and machines, so it is the closest to "ideas".',
-         [('OPHNFB', 'yoy', 'Labor productivity (YoY)'), ('TFP_UTIL_4Q', 'levels', 'TFP, utilization-adjusted (4q avg)')],
+         [('OPHNFB', 'yoy', 'Labor productivity (YoY)'), ('TFP_UTIL_4Q', 'levels', 'TFP, util.-adjusted (4q avg)')],
          PCT, '%', {}),
         ("Labor's share of income", 'Share of nonfarm business income paid to workers (BLS, index 2017 = 100). Its long '
          'decline is often tied to "superstar" firms (Autor et al.) and cheaper capital (Karabarbounis & Neiman).',
@@ -446,6 +446,22 @@ SECTION_ICONS = {'Growth': '🏭', 'Labor': '👷', 'Inflation': '💲', 'Consum
                  'Economy Mix': '🧩', 'Long Run': '🧭'}
 
 #highlighted on the map and in the state table (where the dashboard's owner lives)
+# Deep Dive sections that show event lines (Ukraine, SVB, tariffs...) by default; viewers can turn them on anywhere
+EVENT_SECTIONS = ['Growth', 'Labor', 'Inflation', 'Consumer', 'Business', 'Rates & Credit', 'Markets', 'Housing', 'Long Run']
+
+# Which way is good news, for the shading of the "10y %ile" column in Deep Dive tables (by panel title).
+# Only panels where the direction is clear-cut; the rest get a neutral tint that just shows how extreme the reading is.
+_UP = ['Real GDP growth', 'What drives growth', 'GDP components, year over year', 'Productivity', 'Corporate profits',
+       'Payroll gains', 'Job postings (Indeed)', 'Participation', 'Real spending', 'Retail sales and e-commerce',
+       'Retail sales, month to month', 'Sentiment', 'Production', 'Industrial production, month to month', 'Orders momentum',
+       'Weekly activity', 'Tech investment and GDP growth', 'Tech investment', 'Chips and hardware', 'Tech jobs',
+       'Construction and new-home sales', 'Existing home sales', '⭐ Maryland & DC: jobs', 'Job growth in the largest states',
+       'Growth', 'Productivity growth', 'Online vs total retail sales', 'Online share of retail', 'E-commerce share']
+_DOWN = ['Unemployment and the Sahm rule', 'Jobless claims', 'Headline vs core', 'Monthly prints', 'Momentum', 'Shelter',
+         'Expectations', 'Pipeline', 'Credit stress', 'Credit spreads', 'Financial conditions', 'Volatility',
+         '⭐ Maryland & DC: unemployment', 'Unemployment in the largest states', 'Inflation', 'Unemployment']
+GOOD_DIRECTION = {**{t: 'up' for t in _UP}, **{t: 'down' for t in _DOWN}}
+
 HOME_STATES = ['MD', 'DC']
 HOME_METROS = ['Washington, DC', 'Baltimore, MD']
 

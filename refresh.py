@@ -24,6 +24,7 @@ import pandas as pd
 import ai_summary as ai
 import sources as src
 import cloud
+import companies as co
 import brief_email as brief
 import econ_helpers as eh
 import fed_watch as fw
@@ -89,6 +90,7 @@ def pull_all():
             failed.append(f'{row.series_id}: {str(e)[:80]}')
         time.sleep(0.5)  # FRED allows 120 requests/minute
     df_fred = pd.concat(frames).merge(catalog, on='series_id')
+    df_fred = df_fred[df_fred['date'] <= pd.Timestamp.today()]  # CBO potential GDP and u* run 10 years ahead
     log(f'FRED: {df_fred.series_id.nunique()} of {len(fred)} series')
 
     yahoo = catalog[catalog.source == 'Yahoo']
@@ -102,7 +104,8 @@ def pull_all():
 
     #Indeed posted wages (GitHub file) and series computed from the pulls above (V/U ratio)
     extra = []
-    for name, pull in [('INDEED_WAGES_US', eh.pull_indeed_wages), ('BIS', eh.pull_bis)]:
+    for name, pull in [('INDEED_WAGES_US', eh.pull_indeed_wages), ('BIS', eh.pull_bis), ('NY Fed r*', eh.pull_hlw),
+                       ('SF Fed TFP', eh.pull_tfp)]:
         try:
             extra.append(pull())
         except Exception as e:
@@ -110,7 +113,14 @@ def pull_all():
     extra.append(eh.add_derived(df_fred))
     df_extra = pd.concat(extra).merge(catalog, on='series_id')
 
-    df_all = pd.concat([df_fred[COLS], df_yahoo[COLS], df_zillow[COLS], df_extra[COLS]], ignore_index=True)
+    #company financials from SEC filings (companies.csv): saved as their own table, and key series added here
+    fin, sec_failed = co.pull(log=log)
+    failed += sec_failed
+    if len(fin):
+        co.save(fin)
+    df_co = co.to_series(fin if len(fin) else co.load())
+
+    df_all = pd.concat([df_fred[COLS], df_yahoo[COLS], df_zillow[COLS], df_extra[COLS], df_co[COLS]], ignore_index=True)
     df_all['pulled_at'] = pd.Timestamp.now().floor('s')
     return df_all, df_fred, failed
 
@@ -120,7 +130,8 @@ def check_pull(new, failed):
     problems = list(failed)
     if eh.DATA_FILE.exists():
         old = pd.read_parquet(eh.DATA_FILE, columns=['series_id', 'date'])
-        lost = sorted(set(old.series_id) - set(new.series_id))
+        #company series come and go with companies.csv, so they don't count as lost
+        lost = sorted(s for s in set(old.series_id) - set(new.series_id) if not s.startswith('CO_'))
         if lost:
             problems.append(f'{len(lost)} series missing vs the saved data: {lost[:10]}')
         if len(new) < 0.97 * len(old):

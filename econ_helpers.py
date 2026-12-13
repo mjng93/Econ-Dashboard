@@ -118,6 +118,47 @@ def pull_bis(areas=BIS_AREAS):
     return pd.concat(frames, ignore_index=True)
 
 
+HLW_URL = ('https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/'
+           'Holston_Laubach_Williams_current_estimates.xlsx')
+TFP_URL = 'https://www.frbsf.org/wp-content/uploads/quarterly_tfp.xlsx'
+BROWSER_UA = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) '
+                            'Chrome/120 Safari/537.36'}
+
+
+def pull_hlw(url=HLW_URL):
+    """NY Fed's Holston-Laubach-Williams estimates (one-sided, quarterly): r* for the U.S., Canada and the euro
+    area, plus U.S. trend growth and output gap. Columns are found by their headers (block name, then country)."""
+    import io
+    raw = pd.read_excel(io.BytesIO(requests.get(url, headers=BROWSER_UA, timeout=60).content),
+                        sheet_name='HLW Estimates', header=None)
+    blocks, countries = raw.iloc[4].ffill(), raw.iloc[5]
+    hdr = raw.index[raw[0].astype(str).str.strip() == 'Date'][0]
+    body = raw.iloc[hdr + 1:]
+    dates = pd.to_datetime(body[0], errors='coerce')
+    want = {('Natural Rate', 'US'): 'HLW_RSTAR_US', ('Natural Rate', 'Canada'): 'HLW_RSTAR_CA',
+            ('Natural Rate', 'Euro Area'): 'HLW_RSTAR_EA', ('Trend Growth', 'US'): 'HLW_G_US', ('Output Gap', 'US'): 'HLW_GAP_US'}
+    frames = []
+    for col in raw.columns:
+        for (block, country), sid in want.items():
+            if str(blocks[col]).startswith(block) and str(countries[col]).strip() == country:
+                frames.append(pd.DataFrame({'series_id': sid, 'date': dates, 'value': pd.to_numeric(body[col], errors='coerce')}))
+    if len(frames) != len(want):
+        raise ValueError(f'HLW layout changed: found {len(frames)} of {len(want)} columns')
+    return pd.concat(frames, ignore_index=True).dropna()
+
+
+def pull_tfp(url=TFP_URL):
+    """SF Fed (Fernald) utilization-adjusted TFP growth, quarterly, % at an annual rate; plus its 4-quarter average."""
+    import io
+    raw = pd.read_excel(io.BytesIO(requests.get(url, headers=BROWSER_UA, timeout=60).content), sheet_name='quarterly', header=1)
+    raw = raw[raw['date'].astype(str).str.match(r'^\d{4}:Q\d$')]
+    s = pd.Series(pd.to_numeric(raw['dtfp_util'], errors='coerce').values,
+                  index=pd.PeriodIndex(raw['date'].str.replace(':', ''), freq='Q').start_time).dropna()
+    avg = s.rolling(4).mean().dropna()
+    return pd.concat([pd.DataFrame({'series_id': 'TFP_UTIL', 'date': s.index, 'value': s.values}),
+                      pd.DataFrame({'series_id': 'TFP_UTIL_4Q', 'date': avg.index, 'value': avg.values})], ignore_index=True)
+
+
 def add_derived(df):
     """Series computed from others (rows with source 'Derived' in the catalog):
     VU_RATIO = job openings / unemployed persons (both thousands), the labor-tightness measure used in
@@ -129,6 +170,16 @@ def add_derived(df):
     for sid, new in [('DEXUSEU', 'EUR_PER_USD'), ('DEXUSUK', 'GBP_PER_USD')]:
         g = df[df['series_id'] == sid]
         out.append(pd.DataFrame({'series_id': new, 'date': g['date'].values, 'value': 1 / g['value'].values}))
+    #the FOMC's own real neutral rate: longer-run funds rate minus longer-run inflation (both SEP medians)
+    sep = df[df['series_id'].isin(['FEDTARMDLR', 'PCECTPIMDLR'])].pivot_table(index='date', columns='series_id', values='value')
+    if {'FEDTARMDLR', 'PCECTPIMDLR'} <= set(sep.columns):
+        real = (sep['FEDTARMDLR'] - sep['PCECTPIMDLR'].fillna(2.0)).dropna()  # inflation median is 2.0 throughout
+        out.append(pd.DataFrame({'series_id': 'FED_LR_REAL', 'date': real.index, 'value': real.values}))
+    #output gap vs CBO potential, % of potential
+    gp = df[df['series_id'].isin(['GDPC1', 'GDPPOT'])].pivot_table(index='date', columns='series_id', values='value')
+    if {'GDPC1', 'GDPPOT'} <= set(gp.columns):
+        gap = ((gp['GDPC1'] / gp['GDPPOT'] - 1) * 100).dropna()
+        out.append(pd.DataFrame({'series_id': 'OUTPUT_GAP_CBO', 'date': gap.index, 'value': gap.values}))
     return pd.concat(out, ignore_index=True)
 
 
@@ -369,3 +420,23 @@ def country_table(df, countries):
                      'Currency vs $ YTD %': 0.0 if c.get('fx') == 'USD' else ytd(c.get('fx'), flip=True),
                      'Stocks YTD %': ytd(c.get('stocks'))})
     return pd.DataFrame(rows).set_index('Economy')
+
+
+PRODUCTIVITY_ERAS = [('1948-73: postwar boom', 1948, 1973), ('1974-95: slowdown', 1974, 1995),
+                     ('1996-2004: IT boom', 1996, 2004), ('2005-19: slowdown', 2005, 2019), ('2020-now', 2020, 2100)]
+
+
+def productivity_eras(df):
+    """Average annual growth by era: labor productivity (OPHNFB, compound rate from the last quarter before the
+    era to its last quarter) and utilization-adjusted TFP (mean of Fernald's quarterly annualized rates)."""
+    lp = df[df['series_id'] == 'OPHNFB'].set_index('date')['value'].sort_index()
+    tfp = df[df['series_id'] == 'TFP_UTIL'].set_index('date')['value'].sort_index()
+    rows = []
+    for name, a, b in PRODUCTIVITY_ERAS:
+        base, seg = lp[lp.index.year == a - 1], lp[(lp.index.year >= a) & (lp.index.year <= b)]
+        if base.empty or seg.empty:
+            continue
+        years = (seg.index[-1] - base.index[-1]).days / 365.25
+        rows.append({'Era': name, 'Labor productivity %': ((seg.iloc[-1] / base.iloc[-1]) ** (1 / years) - 1) * 100,
+                     'TFP (util.-adj.) %': tfp[(tfp.index.year >= a) & (tfp.index.year <= b)].mean()})
+    return pd.DataFrame(rows)

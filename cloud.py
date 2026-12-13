@@ -18,7 +18,7 @@ import econ_helpers as eh
 #everything the pages read (all small: ~6 MB in total)
 FILES = ['econ_data.parquet', 'releases.parquet', 'summaries.json', 'research.parquet', 'research_picks.json',
          'fed_watch.json', 'calendar.parquet', 'revisions.parquet', 'nowcasts.json', 'recession_probs.parquet',
-         'sources.json']
+         'sources.json', 'company_financials.parquet']
 
 
 def bucket(secrets=None):

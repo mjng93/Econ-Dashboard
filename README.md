@@ -109,14 +109,15 @@ app's Settings > Secrets (`ECON_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACC
 
 | File | What it is |
 |---|---|
-| `app.py` | Router: top navigation for the four pages in `app_pages/`; cloud sync and analytics on the hosted app |
-| `app_pages/home.py`, `deep_dive.py`, `explorer.py`, `research_page.py` | The pages |
+| `app.py` | Router: top navigation for the five pages in `app_pages/`; cloud sync and analytics on the hosted app |
+| `app_pages/home.py`, `deep_dive.py`, `explorer.py`, `companies_page.py`, `research_page.py` | The pages |
 | `sections.py` | What Home and Deep Dive show: tiles and panels as plain lists. Edit a line to change one (the AI summaries follow) |
 | `refresh.py` | The daily refresh: pull, checks, release dates, AI summaries |
 | `ai_summary.py` | Fact sheet + Claude call for the summaries |
 | `research.py`, `fed_watch.py`, `revisions.py`, `nowcasts.py` | Research feed; FOMC + release calendar; ALFRED revisions; published nowcasts |
 | `brief_email.py`, `cloud.py` | Morning email (and failure alerts); S3 upload / download for the hosted app |
 | `sources.py`, `events.csv` | Chart source lines and citations; event markers |
+| `companies.csv`, `companies.py` | Companies tracked from SEC filings (**add a company = add a row**: ticker, name, CIK, website, groups) and the standardized quarterly financials built from them (`data/company_financials.parquet`) |
 | `scheduler/` | The launchd job that runs `refresh.py` each weekday morning |
 | `page_helpers.py` | Shared page pieces: cached data, KPI tiles, chart + table panels, recession shading, colour palette |
 | `econ_helpers.py` | Data pulls, the 10 transforms, summary / headline / correlation tables (shared by pages and notebooks) |
@@ -153,6 +154,19 @@ the euro area, UK, Japan, Canada, China and Mexico. Every chart has a source lin
 comes from FRED's release records (`sources.py`, saved in `data/sources.json`), plus the research behind the analytical
 charts. Chart markers: major events from [`events.csv`](events.csv) (add a row to add one) and every Fed rate change
 (from the fed funds target, so always current).
+
+Tech, e-commerce, companies and the long run (Dec 2026): Deep Dive > Tech & AI (hyperscaler capex, Big Tech scorecard,
+tech investment's contribution to GDP, chips, cloud and power prices, Indeed postings in AI-exposed jobs, tech jobs),
+E-commerce (online share, marketplace scorecard, nonstore sales, delivery and warehouse costs and jobs) and Long Run
+(r*: NY Fed Holston-Laubach-Williams vs the FOMC's longer-run rate; u*: CBO vs FOMC; output gap; trend growth;
+productivity by era with SF Fed utilization-adjusted TFP; labor share; pay vs productivity; unit labor costs).
+Company data come from SEC EDGAR's XBRL API, standardized in `companies.py`: one definition per metric (revenue,
+gross profit, operating income, net income, diluted EPS, R&D, stock comp, operating cash flow, capex, free cash
+flow), single quarters (Q4 and cash-flow items derived from year-to-date figures), calendar quarters, restatements
+applied, and the source tag and filing kept on every value. Valuations (Yahoo prices x SEC figures, split-adjusted): share price, market cap, EPS (TTM), P/E, P/S and FCF yield per quarter, the current quarter at the latest close. Query from Python with
+`co.table(['AMZN', 'MSFT'], ['revenue', 'capex'], start='2022')`, or on the Companies page (chart, table, CSV).
+The research feed adds arXiv preprints on AI, platforms and e-commerce. Maryland and DC are highlighted in the
+Regional views.
 
 Source limits worth knowing: FRED shares only ~3 years of ICE BofA spreads, 10 years of the S&P 500 / Dow (the app uses
 Yahoo for full S&P history) and 12 months of NAR existing-home sales.

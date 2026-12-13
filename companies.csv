@@ -1,0 +1,17 @@
+ticker,name,cik,domain,groups
+AAPL,Apple,320193,apple.com,Big Tech
+MSFT,Microsoft,789019,microsoft.com,Big Tech;Hyperscaler
+NVDA,NVIDIA,1045810,nvidia.com,Big Tech
+GOOGL,Alphabet,1652044,abc.xyz,Big Tech;Hyperscaler
+AMZN,Amazon,1018724,amazon.com,Big Tech;Hyperscaler;E-commerce
+META,Meta,1326801,meta.com,Big Tech;Hyperscaler
+TSLA,Tesla,1318605,tesla.com,Big Tech
+ORCL,Oracle,1341439,oracle.com,Big Tech;Hyperscaler
+SHOP,Shopify,1594805,shopify.com,E-commerce
+MELI,MercadoLibre,1099590,mercadolibre.com,E-commerce
+EBAY,eBay,1065088,ebay.com,E-commerce
+ETSY,Etsy,1370637,etsy.com,E-commerce
+W,Wayfair,1616707,wayfair.com,E-commerce
+CHWY,Chewy,1766502,chewy.com,E-commerce
+CPNG,Coupang,1834584,coupang.com,E-commerce
+DASH,DoorDash,1792789,doordash.com,E-commerce

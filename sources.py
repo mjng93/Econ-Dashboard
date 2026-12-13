@@ -22,6 +22,10 @@ OTHER = {
     'Zillow': ('Zillow Home Value Index', 'https://www.zillow.com/research/data/'),
     'Indeed': ('Indeed Hiring Lab Wage Tracker', 'https://github.com/hiring-lab/indeed-wage-tracker'),
     'BIS': ('BIS data portal', 'https://data.bis.org/topics/{topic}'),
+    'SEC': ('SEC EDGAR company filings (10-Q / 10-K)', 'https://www.sec.gov/edgar'),
+    'NY Fed': ('New York Fed: Measuring the Natural Rate of Interest', 'https://www.newyorkfed.org/research/policy/rstar'),
+    'SF Fed': ('San Francisco Fed: quarterly TFP (Fernald)',
+               'https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/'),
 }
 
 #research cited on the charts: key -> (citation, link)
@@ -34,6 +38,27 @@ PAPERS = {
     'be': ('Benigno & Eggertsson (2023), NBER w31197', 'https://www.nber.org/papers/w31197'),
     'fj': ('Faberman & Justiniano (2015), Chicago Fed Letter 337', 'https://www.chicagofed.org/publications/chicago-fed-letter/2015/337'),
     'mpv': ('Moscarini & Postel-Vinay (2023), NBER w31466', 'https://www.nber.org/papers/w31466'),
+    #long run (r*, u*, productivity, labor share)
+    'hlw': ('Holston, Laubach & Williams (2023), NY Fed Staff Report 1063', 'https://www.newyorkfed.org/research/staff_reports/sr1063'),
+    'fernald': ('Fernald (2012), "A Quarterly, Utilization-Adjusted Series on TFP", SF Fed',
+                'https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/'),
+    'syverson': ('Syverson (2017), "Challenges to Mismeasurement Explanations for the US Productivity Slowdown", JEP',
+                 'https://www.aeaweb.org/articles?id=10.1257/jep.31.2.165'),
+    'jcurve': ('Brynjolfsson, Rock & Syverson (2018), "The Productivity J-Curve", NBER w25148', 'https://www.nber.org/papers/w25148'),
+    'superstar': ('Autor, Dorn, Katz, Patterson & Van Reenen (2017), "The Fall of the Labor Share and the Rise of Superstar Firms", NBER w23396',
+                  'https://www.nber.org/papers/w23396'),
+    'kn': ('Karabarbounis & Neiman (2013), "The Global Decline of the Labor Share", NBER w19136', 'https://www.nber.org/papers/w19136'),
+    #tech and AI
+    'acemoglu_ai': ('Acemoglu (2024), "The Simple Macroeconomics of AI", NBER w32487', 'https://www.nber.org/papers/w32487'),
+    'gen_ai_work': ('Brynjolfsson, Li & Raymond (2023), "Generative AI at Work", NBER w31161', 'https://www.nber.org/papers/w31161'),
+    'gpts': ('Eloundou, Manning, Mishkin & Rock (2023), "GPTs are GPTs", arXiv 2303.10130', 'https://arxiv.org/abs/2303.10130'),
+    'canaries': ('Brynjolfsson, Chandar & Chen (2025), "Canaries in the Coal Mine?", Stanford Digital Economy Lab',
+                 'https://digitaleconomy.stanford.edu/publications/canaries-in-the-coal-mine/'),
+    'humlum': ('Humlum & Vestergaard (2025), "Still Waters, Rapid Currents", NBER w33777', 'https://www.nber.org/papers/w33777'),
+    'adoption': ('Bick, Blandin & Deming (2024), "The Rapid Adoption of Generative AI", NBER w32966', 'https://www.nber.org/papers/w32966'),
+    #e-commerce and marketplaces
+    'goolsbee_klenow': ('Goolsbee & Klenow (2018), "Internet Rising, Prices Falling", NBER w24649', 'https://www.nber.org/papers/w24649'),
+    'p2p': ('Einav, Farronato & Levin (2015), "Peer-to-Peer Markets", NBER w21496', 'https://www.nber.org/papers/w21496'),
 }
 
 #custom panels: extra sources (name, link) and research keys, on top of the series they draw
@@ -52,6 +77,23 @@ PANELS = {
                    ('FHFA House Price Index', 'https://www.fhfa.gov/data/hpi')], []),
     'metro_homes': ([('Zillow Home Value Index', 'https://www.zillow.com/research/data/')], []),
     'global_snapshot': ([('BIS: policy rates', 'https://data.bis.org/topics/CBPOL'), ('BIS: consumer prices', 'https://data.bis.org/topics/CPI')], []),
+    'hyperscaler_capex': ([], ['acemoglu_ai', 'jcurve']),
+    'big_tech': ([], []),
+    'ecommerce_companies': ([], ['p2p']),
+    'productivity_eras': ([('BLS: Productivity and Costs', 'https://www.bls.gov/productivity/')], ['fernald', 'syverson', 'jcurve']),
+    #tuple panels (matched by title in ph.panel)
+    'The neutral rate of interest (r*)': ([], ['hlw']),
+    'r* around the world': ([], ['hlw']),
+    'Unemployment vs its natural rate (u*)': ([('CBO: budget and economic data', 'https://www.cbo.gov/data/budget-economic-data')], []),
+    'Output gap': ([('CBO: budget and economic data', 'https://www.cbo.gov/data/budget-economic-data')], ['hlw']),
+    'Trend growth': ([], ['hlw']),
+    'Productivity growth': ([], ['fernald', 'jcurve']),
+    "Labor's share of income": ([], ['superstar', 'kn']),
+    'Pay and productivity': ([], []),
+    'Tech investment and GDP growth': ([], ['jcurve', 'acemoglu_ai']),
+    'Job postings in AI-exposed fields': ([], ['gpts', 'canaries', 'humlum']),
+    'Tech jobs': ([], ['gen_ai_work', 'adoption']),
+    'Online share of retail': ([('Census: Quarterly Retail E-Commerce Sales', 'https://www.census.gov/retail/ecommerce.html')], ['goolsbee_klenow']),
 }
 
 

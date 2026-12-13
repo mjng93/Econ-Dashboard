@@ -10,7 +10,7 @@ import research as rs
 st.title('📚 Research')
 st.caption('New economics research and analysis from the Federal Reserve Board (FEDS Notes, FEDS and IFDP papers), the NY Fed '
            '(Liberty Street Economics), the SF Fed (Economic Letter), NBER working papers, Brookings, PIIE and the AEA '
-           'journals, pulled each weekday morning. Takeaways are written by Claude from each title and abstract: open the '
+           'journals, plus arXiv preprints on AI, platforms and e-commerce, pulled each weekday morning. Takeaways are written by Claude from each title and abstract: open the '
            'original before quoting it. NBER papers arrive via Crossref, a few weeks after they post, and without abstracts.')
 
 df, picks = ph.load_research()

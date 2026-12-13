@@ -162,6 +162,45 @@ def global_lines(df):
     return out
 
 
+def company_lines(group):
+    """Latest quarter per company in a companies.csv group, from the standardized SEC table."""
+    import companies as co
+    fin, comp = co.load(), co.load_companies()
+    tickers = [t for t, g in zip(comp['ticker'], comp['groups']) if group in g]
+    sc = co.scorecard(fin, tickers) if len(fin) else pd.DataFrame()
+    if sc.empty:
+        return ['- (no company data)']
+    names = comp.set_index('ticker')['name']
+    f = lambda v, p='{:.1f}': '-' if pd.isna(v) else p.format(v)
+    out = ['- Company (calendar quarter): revenue $B | revenue % YoY | operating margin % (chg. vs yr ago, pp) | '
+           'net income $B | capex $B (% YoY) | free cash flow last 4 quarters $B (yr earlier) | market cap $B | '
+           'P/E (TTM, at latest close) | EPS last 4 quarters $']
+    for r in sc.itertuples(index=False):
+        out.append(f"  {names[r.ticker]} ({r.Quarter}): {f(r[2])} | {f(r[3], '{:+.1f}')} | {f(r[4])} ({f(r[5], '{:+.1f}')}) | "
+                   f"{f(r[6])} | {f(r[7])} ({f(r[8], '{:+.0f}')}) | {f(r[10])} ({f(r[11])}) | {f(r[12], '{:,.0f}')} | "
+                   f"{f(r[13])} | {f(r[14], '{:.2f}')}")
+    return out
+
+
+def hyperscaler_lines(df):
+    s = df[df['series_id'] == 'CO_HYPERSCALERS_CAPEX'].set_index('date')['value'].sort_index()
+    if s.empty:
+        return ['- (no company data)']
+    d, last = s.index[-1], s.iloc[-1]
+    yago = s.asof(d - pd.DateOffset(years=1))
+    gdp = df[df['series_id'] == 'GDP'].set_index('date')['value'].sort_index()
+    share = last * 4 / gdp.asof(d) * 100 if len(gdp) else float('nan')
+    return ([f'- Combined hyperscaler capex (Microsoft, Alphabet, Amazon, Meta, Oracle), {pd.Period(d, "Q")}: ${last:,.1f}B '
+             f'(a year earlier ${yago:,.1f}B, {(last / yago - 1) * 100:+.0f}%); at an annual rate {share:.1f}% of nominal GDP']
+            + company_lines('Hyperscaler'))
+
+
+def productivity_era_lines(df):
+    t = eh.productivity_eras(df)
+    return ['- Average annual growth by era: labor productivity % | utilization-adjusted TFP %'] + [
+        f"  {r['Era']}: {r['Labor productivity %']:.2f} | {r['TFP (util.-adj.) %']:.2f}" for _, r in t.iterrows()]
+
+
 def revision_lines(series_id, n=6):
     """The last n periods as first printed and now, from the ALFRED revisions table."""
     import revisions as rv
@@ -240,7 +279,11 @@ def fact_sheet(df, releases=None, today=None):
               'jobs_mix': lambda: mix_lines(df, 1),
               'state_map': lambda: state_lines(df),
               'metro_homes': lambda: metro_lines(df),
-              'global_snapshot': lambda: global_lines(df)}
+              'global_snapshot': lambda: global_lines(df),
+              'hyperscaler_capex': lambda: hyperscaler_lines(df),
+              'big_tech': lambda: company_lines('Big Tech'),
+              'ecommerce_companies': lambda: company_lines('E-commerce'),
+              'productivity_eras': lambda: productivity_era_lines(df)}
     for section, panels in DEEP_DIVE.items():
         out += ['', f'## {section}']
         for panel in panels:

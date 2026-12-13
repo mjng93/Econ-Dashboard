@@ -452,3 +452,52 @@ BIS_CPI_CN,CPI Inflation (YoY): China,Global - Inflation,M,% YoY,BIS
 BIS_POLICY_CN,Central Bank Policy Rate: China,Global - Rates,M,%,BIS
 BIS_CPI_MX,CPI Inflation (YoY): Mexico,Global - Inflation,M,% YoY,BIS
 BIS_POLICY_MX,Central Bank Policy Rate: Mexico,Global - Rates,M,%,BIS
+A679RX1Q020SBEA,Real Investment: Information Processing Equipment and Software,Tech & AI - Investment,Q,Bil. Chn. 2017 $,FRED
+Y034RX1Q020SBEA,Real Investment: Information Processing Equipment,Tech & AI - Investment,Q,Bil. Chn. 2017 $,FRED
+B985RX1Q020SBEA,Real Investment: Software,Tech & AI - Investment,Q,Bil. Chn. 2017 $,FRED
+Y034RY2Q224SBEA,Contribution to Real GDP Growth: Information Processing Equipment,Tech & AI - Investment,Q,pp (ann. rate),FRED
+B985RY2Q224SBEA,Contribution to Real GDP Growth: Software,Tech & AI - Investment,Q,pp (ann. rate),FRED
+IPG3344S,Industrial Production: Semiconductors and Electronic Components,Tech & AI - Hardware and Prices,M,Index 2017=100,FRED
+A34SNO,New Orders: Computers and Electronic Products,Tech & AI - Hardware and Prices,M,Mil. $,FRED
+PCU518210518210,PPI: Data Processing and Hosting (Cloud),Tech & AI - Hardware and Prices,M,Index,FRED
+PCU334413334413,PPI: Semiconductors,Tech & AI - Hardware and Prices,M,Index,FRED
+CUSR0000SEHF01,CPI: Electricity,Tech & AI - Hardware and Prices,M,Index 1982-84=100,FRED
+CES5051800001,Employment: Computing Infrastructure and Data Processing,Tech & AI - Jobs,M,Thous. Persons,FRED
+CES6054150001,Employment: Computer Systems Design,Tech & AI - Jobs,M,Thous. Persons,FRED
+IHLIDXUSTPMATH,Mathematics (Data Science) Job Postings on Indeed,Tech & AI - Jobs,D,Index Feb 1 2020=100,FRED
+IHLIDXUSTPITOPHE,IT Operations and Helpdesk Job Postings on Indeed,Tech & AI - Jobs,D,Index Feb 1 2020=100,FRED
+IHLIDXUSTPCUSTSERV,Customer Service Job Postings on Indeed,Tech & AI - Jobs,D,Index Feb 1 2020=100,FRED
+IHLIDXUSTPMARK,Marketing Job Postings on Indeed,Tech & AI - Jobs,D,Index Feb 1 2020=100,FRED
+IHLIDXUSTPNURS,Nursing Job Postings on Indeed,Tech & AI - Jobs,D,Index Feb 1 2020=100,FRED
+IHLIDXUSTPCONS,Construction Job Postings on Indeed,Tech & AI - Jobs,D,Index Feb 1 2020=100,FRED
+MRTSSM4541USS,Retail Sales: Electronic Shopping and Mail-Order,E-commerce,M,Mil. $,FRED
+PCU492110492110,PPI: Couriers and Express Delivery,E-commerce,M,Index Dec 2003=100,FRED
+PCU493110493110,PPI: General Warehousing and Storage,E-commerce,M,Index Dec 2003=100,FRED
+CES4349300001,Employment: Warehousing and Storage,E-commerce,M,Thous. Persons,FRED
+CES4349200001,Employment: Couriers and Messengers,E-commerce,M,Thous. Persons,FRED
+FEDTARMDLR,Fed Longer-Run Fed Funds Rate (SEP Median),Long Run,Q,%,FRED
+UNRATEMDLR,Fed Longer-Run Unemployment Rate (SEP Median),Long Run,Q,%,FRED
+GDPC1MDLR,Fed Longer-Run GDP Growth (SEP Median),Long Run,Q,%,FRED
+PCECTPIMDLR,Fed Longer-Run PCE Inflation (SEP Median),Long Run,Q,%,FRED
+NROU,Noncyclical Rate of Unemployment (CBO u*),Long Run,Q,%,FRED
+GDPPOT,Real Potential GDP (CBO),Long Run,Q,Bil. Chn. 2017 $,FRED
+PRS85006173,Labor Share: Nonfarm Business,Long Run,Q,Index 2017=100,FRED
+ULCNFB,Unit Labor Costs: Nonfarm Business,Long Run,Q,Index 2017=100,FRED
+COMPRNFB,Real Hourly Compensation: Nonfarm Business,Long Run,Q,Index 2017=100,FRED
+FED_LR_REAL,Fed Longer-Run Real Rate (funds rate minus PCE inflation),Long Run,Q,%,Derived
+OUTPUT_GAP_CBO,Output Gap (CBO potential),Long Run,Q,% of potential,Derived
+HLW_RSTAR_US,r* (Holston-Laubach-Williams): United States,Long Run,Q,%,NY Fed
+HLW_RSTAR_CA,r* (Holston-Laubach-Williams): Canada,Long Run,Q,%,NY Fed
+HLW_RSTAR_EA,r* (Holston-Laubach-Williams): Euro Area,Long Run,Q,%,NY Fed
+HLW_G_US,Trend Growth (Holston-Laubach-Williams): United States,Long Run,Q,% ann.,NY Fed
+HLW_GAP_US,Output Gap (Holston-Laubach-Williams): United States,Long Run,Q,%,NY Fed
+TFP_UTIL,Utilization-Adjusted TFP Growth (Fernald),Long Run,Q,% ann.,SF Fed
+TFP_UTIL_4Q,Utilization-Adjusted TFP Growth (Fernald 4-qtr avg),Long Run,Q,% ann.,SF Fed
+ORCL,Oracle (ORCL) · Tech,Markets - Stocks,D,$,Yahoo
+AVGO,Broadcom (AVGO) · Tech,Markets - Stocks,D,$,Yahoo
+MELI,MercadoLibre (MELI) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
+CPNG,Coupang (CPNG) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
+CHWY,Chewy (CHWY) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
+DASH,DoorDash (DASH) · Ecom/Marketplace,Markets - Stocks,D,$,Yahoo
+SMH,Semiconductor ETF (SMH) · Tech,Markets - Stocks,D,$,Yahoo
+GDP,Nominal GDP,GDP,Q,Bil. $ (ann. rate),FRED

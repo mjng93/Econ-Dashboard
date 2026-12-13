@@ -1495,6 +1495,138 @@
   "DEXMXUS": {
    "release": "H.10 Foreign Exchange Rates",
    "release_id": 17
+  },
+  "A679RX1Q020SBEA": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "Y034RX1Q020SBEA": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "B985RX1Q020SBEA": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "Y034RY2Q224SBEA": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "B985RY2Q224SBEA": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
+  },
+  "IPG3344S": {
+   "release": "G.17 Industrial Production and Capacity Utilization",
+   "release_id": 13
+  },
+  "A34SNO": {
+   "release": "Manufacturer's Shipments, Inventories, and Orders (M3) Survey",
+   "release_id": 95
+  },
+  "PCU518210518210": {
+   "release": "Producer Price Index",
+   "release_id": 46
+  },
+  "PCU334413334413": {
+   "release": "Producer Price Index",
+   "release_id": 46
+  },
+  "CUSR0000SEHF01": {
+   "release": "Consumer Price Index",
+   "release_id": 10
+  },
+  "CES5051800001": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "CES6054150001": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "IHLIDXUSTPMATH": {
+   "release": "Job Postings on Indeed",
+   "release_id": 476
+  },
+  "IHLIDXUSTPITOPHE": {
+   "release": "Job Postings on Indeed",
+   "release_id": 476
+  },
+  "IHLIDXUSTPCUSTSERV": {
+   "release": "Job Postings on Indeed",
+   "release_id": 476
+  },
+  "IHLIDXUSTPMARK": {
+   "release": "Job Postings on Indeed",
+   "release_id": 476
+  },
+  "IHLIDXUSTPNURS": {
+   "release": "Job Postings on Indeed",
+   "release_id": 476
+  },
+  "IHLIDXUSTPCONS": {
+   "release": "Job Postings on Indeed",
+   "release_id": 476
+  },
+  "MRTSSM4541USS": {
+   "release": "Monthly Retail Trade and Food Services",
+   "release_id": 436
+  },
+  "PCU492110492110": {
+   "release": "Producer Price Index",
+   "release_id": 46
+  },
+  "PCU493110493110": {
+   "release": "Producer Price Index",
+   "release_id": 46
+  },
+  "CES4349300001": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "CES4349200001": {
+   "release": "Employment Situation",
+   "release_id": 50
+  },
+  "FEDTARMDLR": {
+   "release": "Summary of Economic Projections",
+   "release_id": 326
+  },
+  "UNRATEMDLR": {
+   "release": "Summary of Economic Projections",
+   "release_id": 326
+  },
+  "GDPC1MDLR": {
+   "release": "Summary of Economic Projections",
+   "release_id": 326
+  },
+  "PCECTPIMDLR": {
+   "release": "Summary of Economic Projections",
+   "release_id": 326
+  },
+  "NROU": {
+   "release": "Budget and Economic Outlook",
+   "release_id": 99
+  },
+  "GDPPOT": {
+   "release": "Budget and Economic Outlook",
+   "release_id": 99
+  },
+  "PRS85006173": {
+   "release": "Productivity and Costs",
+   "release_id": 47
+  },
+  "ULCNFB": {
+   "release": "Productivity and Costs",
+   "release_id": 47
+  },
+  "COMPRNFB": {
+   "release": "Productivity and Costs",
+   "release_id": 47
+  },
+  "GDP": {
+   "release": "Gross Domestic Product",
+   "release_id": 53
   }
  },
  "releases": {
@@ -1872,6 +2004,22 @@
    {
     "name": "U.S. Bureau of Labor Statistics",
     "link": "https://www.bls.gov/"
+   }
+  ],
+  "326": [
+   {
+    "name": "U.S. Federal Open Market Committee",
+    "link": ""
+   },
+   {
+    "name": "Federal Reserve Bank of St. Louis",
+    "link": "http://www.stlouisfed.org/"
+   }
+  ],
+  "99": [
+   {
+    "name": "U.S. Congressional Budget Office",
+    "link": "http://www.cbo.gov/"
    }
   ]
  }

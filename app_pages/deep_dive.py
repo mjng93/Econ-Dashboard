@@ -10,7 +10,9 @@ import streamlit as st
 import econ_helpers as eh
 import fed_watch as fw
 import page_helpers as ph
-from sections import COUNTRIES, DEEP_DIVE, MARKET_MOVES, MIX_GROUPS, SECTION_ICONS
+import companies as co
+from sections import (COMPANY_PANELS, COUNTRIES, DEEP_DIVE, HOME_METROS, HOME_STATES, MARKET_MOVES, MIX_GROUPS,
+                      SECTION_ICONS, SECTOR_NOTES)
 
 st.title('🔎 Deep Dive')
 
@@ -78,6 +80,11 @@ def fed_watch():
                 st.caption(f"✨ Read by Claude Opus 5.5 against the previous statement. [Full statement]({stmt['url']})")
             elif stmt.get('url'):
                 st.markdown(f"[Read the statement]({stmt['url']}) (Claude's summary appears once an Anthropic API key is set up.)")
+            if stmt.get('date'):
+                d = pd.Timestamp(stmt['date']).strftime('%Y%m%d')
+                st.markdown(f"▶️ [Watch the Chair's press conference](https://www.federalreserve.gov/monetarypolicy/fomcpresconf{d}.htm) "
+                            f"· [transcript](https://www.federalreserve.gov/mediacenter/files/FOMCpresconf{d}.pdf) "
+                            f"· [Fed on YouTube](https://www.youtube.com/@federalreserve)")
 
 
 def revisions(series_id):
@@ -372,6 +379,13 @@ def jobs_mix():
               'Each sector\'s share of nonfarm payroll jobs (BLS), as yearly averages since 1990; the latest year is the '
               'average so far. Sectors match the GDP chart above (payrolls put utilities in trade & transportation '
               'and leave out farm jobs; farms are in the GDP group).', since=1990)
+    with st.container(border=True):
+        st.markdown('**What\'s in each sector**')
+        colors = dict(zip(MIX_GROUPS, ph.PALETTE[:8] + ['#9c9c9c']))
+        cols = st.columns(3)
+        for i, (name, note) in enumerate(SECTOR_NOTES.items()):
+            with cols[i % 3]:
+                st.markdown(f"<span style='color:{colors[name]}'>■</span> **{name}**: {note}", unsafe_allow_html=True)
 
 
 STATE_MEASURES = {'Unemployment %': ('Unemployment rate (%)', 'seq'), 'Unemp. chg. 1y (pp)': ('Change in unemployment over a year (pp)', 'div_bad'),
@@ -402,14 +416,29 @@ def state_map():
         fig.update_layout(height=430, margin=dict(t=10, b=10, l=10, r=10), coloraxis_colorbar=dict(title=None, thickness=12),
                           geo=dict(bgcolor='rgba(0,0,0,0)', lakecolor='rgba(0,0,0,0)', showlakes=False))
         fig.update_traces(marker_line_color='#1a1a1a', marker_line_width=0.5)
+        #home states: a gold outline, plus a star on DC (too small to see on the map otherwise)
+        home = t[t['code'].isin(HOME_STATES)]
+        fig.add_trace(go.Choropleth(locations=home['code'], locationmode='USA-states', z=[0] * len(home), showscale=False,
+                                    colorscale=[[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']], hoverinfo='skip',
+                                    marker_line_color='#f2c14e', marker_line_width=2.5))
+        fig.add_trace(go.Scattergeo(lon=[-77.03], lat=[38.9], mode='markers+text', text=['DC'], textposition='middle right',
+                                    marker=dict(symbol='star', size=13, color='#f2c14e', line=dict(width=1, color='#1a1a1a')),
+                                    textfont=dict(color='#f2c14e', size=11), hoverinfo='skip', showlegend=False))
         st.plotly_chart(fig, width='stretch', theme='streamlit')
-        st.caption(f"{title}, {t['As of'].max():%B %Y}.")
+        st.caption(f"{title}, {t['As of'].max():%B %Y}. ⭐ Gold outline: Maryland and DC.")
     with right:
-        show = t.set_index('State').drop(columns=['code', 'As of']).sort_values(measure, ascending=False).round(1)
-        short = {'Unemployment %': ('Unemp. %', '%.1f'), 'Unemp. chg. 1y (pp)': ('1y chg.', '%+.1f'),
-                 'Job growth % YoY': ('Jobs YoY', '%+.1f'), 'Home prices % YoY': ('Homes YoY', '%+.1f')}
-        st.dataframe(show, width='stretch', height=430,
-                     column_config={c: st.column_config.NumberColumn(n, format=f, help=c) for c, (n, f) in short.items()})
+        t = t.assign(State=[('⭐ ' if c in HOME_STATES else '') + n for c, n in zip(t['code'], t['State'])])
+        t = t.sort_values(measure, ascending=False)
+        t = pd.concat([t[t['code'].isin(HOME_STATES)], t[~t['code'].isin(HOME_STATES)]])  # home states pinned on top
+        show = t.set_index('State').drop(columns=['code', 'As of']).round(1)
+        short = {'Unemployment %': ('Unemp. %', '{:.1f}'), 'Unemp. chg. 1y (pp)': ('1y chg.', '{:+.1f}'),
+                 'Job growth % YoY': ('Jobs YoY', '{:+.1f}'), 'Home prices % YoY': ('Homes YoY', '{:+.1f}')}
+        styled = ph.shade(show.style.format({c: f for c, (_, f) in short.items()}, na_rep='–'),
+                          {'Unemp. chg. 1y (pp)': 'down', 'Job growth % YoY': 'up', 'Home prices % YoY': 'up'})
+        styled = styled.apply(lambda r: ['font-weight: 700' if r.name.startswith('⭐') else ''] * len(r), axis=1)
+        st.dataframe(styled, width='stretch', height=430,
+                     column_config={c: st.column_config.NumberColumn(n, help=c) for c, (n, _) in short.items()})
+        st.caption('Shading: blue = better than a year ago, orange = worse (darker = bigger move).')
 
 
 def metro_homes():
@@ -424,18 +453,21 @@ def metro_homes():
     with left:
         bars = t.sort_values('YoY %')
         fig = px.bar(bars, x='YoY %', y='Metro', orientation='h', text=bars['YoY %'].map(lambda v: f'{v:+.1f}%'))
-        fig.update_traces(marker_color=ph.sign_colors(bars['YoY %']), textposition='outside', cliponaxis=False,
+        colors = ['#f2c14e' if m in HOME_METROS else c for m, c in zip(bars['Metro'], ph.sign_colors(bars['YoY %']))]
+        fig.update_traces(marker_color=colors, textposition='outside', cliponaxis=False,
                           hovertemplate='%{y}: %{x:+.1f}%<extra></extra>')
+        fig.update_yaxes(ticktext=[('⭐ ' if m in HOME_METROS else '') + m for m in bars['Metro']], tickvals=bars['Metro'])
         fig.add_vline(x=us, line_dash='dot', line_color='#9c9c9c', annotation_text=f'U.S. {us:+.1f}%', annotation_position='top')
         fig.update_layout(height=760, xaxis_title=f"Home values, % YoY ({t['As of'].max():%b %Y})", yaxis_title=None,
                           margin=dict(t=30, b=10, l=10, r=50))
         st.plotly_chart(fig, width='stretch', theme='streamlit')
     with right:
+        t = t.assign(Metro=[('⭐ ' if m in HOME_METROS else '') + m for m in t['Metro']])
         show = t.set_index('Metro')[['YoY %', '3-mo ann. %', 'Typical home $K']].round(1)
-        st.dataframe(show, width='stretch', height=760,
-                     column_config={'YoY %': st.column_config.NumberColumn(format='%+.1f'),
-                                    '3-mo ann. %': st.column_config.NumberColumn(format='%+.1f'),
-                                    'Typical home $K': st.column_config.NumberColumn(format='$%.0fK')})
+        styled = ph.shade(show.style.format({'YoY %': '{:+.1f}', '3-mo ann. %': '{:+.1f}', 'Typical home $K': '${:,.0f}K'}),
+                          {'YoY %': 'up', '3-mo ann. %': 'up'})
+        styled = styled.apply(lambda r: ['font-weight: 700' if r.name.startswith('⭐') else ''] * len(r), axis=1)
+        st.dataframe(styled, width='stretch', height=760)
 
 
 def global_snapshot():
@@ -445,10 +477,10 @@ def global_snapshot():
                'Blank = no current data on FRED or the BIS.')
     t = eh.country_table(ph.load_data(), COUNTRIES)
     signed = [c for c in t.columns if 'YTD' in c or 'GDP' in c or 'Real' in c]
-    show = pd.DataFrame({c: [('–' if pd.isna(v) else f'{v:+.1f}' if c in signed else f'{v:.1f}') for v in t[c]] for c in t.columns},
-                        index=t.index)  # text, so missing readings show as a dash
-    st.dataframe(show, width='stretch', height=ph.table_height(len(t)),
-                 column_config={c: st.column_config.TextColumn(c) for c in show.columns})
+    styled = t.style.format({c: ('{:+.1f}' if c in signed else '{:.1f}') for c in t.columns}, na_rep='–')
+    styled = ph.shade(styled, {c: 'up' for c in t.columns if 'GDP' in c or 'Stocks' in c})
+    st.dataframe(styled, width='stretch', height=ph.table_height(len(t)))
+    st.caption('Shading: blue = stronger growth or stock gains, orange = contraction or losses.')
     left, right = st.columns([3, 2], vertical_alignment='center')
     with left:
         long = t[['Inflation %', 'Policy rate %']].reset_index().melt(id_vars='Economy', var_name='Measure', value_name='Value')
@@ -467,10 +499,140 @@ def global_snapshot():
         st.caption('A rough read of stance; it ignores where each neutral rate sits.')
 
 
+def company_logos(tickers):
+    """{ticker: (name, logo url, SEC filings link)} from companies.csv."""
+    _, comp = ph.load_financials()
+    comp = comp.set_index('ticker')
+    return {t: (comp.at[t, 'name'], ph.logo(comp.at[t, 'domain']), co.FILINGS_URL.format(cik=comp.at[t, 'cik']))
+            for t in tickers if t in comp.index}
+
+
+def hyperscaler_capex():
+    st.markdown('#### Hyperscaler capex: the AI build-out')
+    fin, comp = ph.load_financials()
+    hyper = [t for t, g in zip(comp['ticker'], comp['groups']) if 'Hyperscaler' in g]
+    if fin.empty or not hyper:
+        st.caption('No company data yet: run `python refresh.py`.')
+        return
+    names = company_logos(hyper)
+    tot = ph.get('CO_HYPERSCALERS_CAPEX').set_index('date')['value']
+    gdp = ph.get('GDP').set_index('date')['value']
+    last, d = tot.iloc[-1], tot.index[-1]
+    yoy = (last / tot.asof(d - pd.DateOffset(years=1)) - 1) * 100
+    share = last * 4 / gdp.asof(d) * 100 if len(gdp) else float('nan')
+    st.caption(f"Quarterly capital spending (cash paid for property and equipment, mostly data centers, servers and chips) "
+               f"by {', '.join(n for n, *_ in names.values())}, from their SEC filings, by calendar quarter. "
+               f"Latest ({pd.Period(d, 'Q')}): **${last:,.0f}B**, {yoy:+.0f}% from a year earlier; at an annual rate that is about "
+               f"**{share:.1f}% of U.S. GDP** (though some of it is spent abroad). Grey line = the total.")
+    left, right = st.columns([3, 2], vertical_alignment='center')
+    with left:
+        series = [('CO_HYPERSCALERS_CAPEX', 'levels', 'Total')] + [(f'CO_{t}_CAPEX', 'levels', names[t][0]) for t in hyper]
+        lo = max(start, pd.Timestamp('2018-01-01'))
+        df = pd.concat([ph.get_window(sid, how, lo, end).assign(label=n) for sid, how, n in series])
+        fig = ph.line_chart(df, lo, end, '$ billions per quarter', kind='stack', f='${:,.1f}B')
+        st.plotly_chart(fig, width='stretch', theme='streamlit')
+    with right:
+        sc = co.scorecard(fin, hyper).set_index('ticker')
+        t = pd.DataFrame({'Logo': [names[x][1] for x in sc.index], 'Company': [names[x][0] for x in sc.index],
+                          'Capex $B': sc['Capex $B'], 'YoY %': sc['Capex YoY %'], '% of revenue': sc['Capex / revenue %']})
+        t = t.sort_values('Capex $B', ascending=False)
+        st.dataframe(ph.shade(t.style.format({'Capex $B': '{:,.1f}', 'YoY %': '{:+.0f}', '% of revenue': '{:.0f}'}, na_rep='–'),
+                              {'YoY %': 'up'}),
+                     hide_index=True, width='stretch', height=ph.table_height(len(t)),
+                     column_config={'Logo': st.column_config.ImageColumn('', width='small')})
+        st.caption(f"Latest quarter ({sc['Quarter'].max()}). Capex as % of revenue shows how much of each dollar of sales "
+                   "is going back into the build-out.")
+
+
+def company_panel(key):
+    """Scorecard for one group in companies.csv: growth and margin charts, then a table with logos."""
+    group = COMPANY_PANELS[key]
+    fin, comp = ph.load_financials()
+    tickers = [t for t, g in zip(comp['ticker'], comp['groups']) if group in g]
+    st.markdown(f'#### {group} scorecard')
+    if fin.empty or not tickers:
+        st.caption('No company data yet: run `python refresh.py`.')
+        return
+    names = company_logos(tickers)
+    sc = co.scorecard(fin, tickers)
+    sc['Company'] = sc['ticker'].map(lambda x: names[x][0])
+    st.caption(f'Latest reported quarter for each company, from their 10-Q/10-K filings, standardized the same way '
+               f'(see the Companies page to query every quarter). Revenue growth and operating margin vs a year earlier; '
+               f'free cash flow (operating cash flow minus capex) and EPS over the last four quarters; market cap and P/E at '
+               f'the latest close. Add companies in companies.csv.')
+    cols = st.columns(3)
+    for col, metric, title, unit in [(cols[0], 'Rev. YoY %', 'Revenue growth, % YoY', '%'),
+                                     (cols[1], 'Op. margin %', 'Operating margin, %', '%'),
+                                     (cols[2], 'P/E (TTM)', 'P/E, trailing 12 months (x)', 'x')]:
+        with col:
+            bars = sc.dropna(subset=[metric]).sort_values(metric)
+            # cap P/E bars at 100x so one outlier (e.g. Tesla) doesn't squash the rest; the label keeps the true value
+            xs = bars[metric].clip(upper=100) if unit == 'x' else bars[metric]
+            fig = px.bar(bars, x=xs, y='Company', orientation='h', text=bars[metric].map(lambda v: f'{v + 0:.1f}{unit}'))
+            fig.update_traces(marker_color=ph.sign_colors(bars[metric]) if unit == '%' else '#9887ef', textposition='outside',
+                              cliponaxis=False, customdata=bars[metric], hovertemplate='%{y}: %{customdata:.1f}' + unit + '<extra></extra>')
+            fig.add_vline(x=0, line_width=1, line_color='#9c9c9c')
+            fig.update_layout(height=40 + 34 * len(bars), xaxis_title=title, yaxis_title=None, margin=dict(t=10, b=10, l=10, r=50))
+            st.plotly_chart(fig, width='stretch', theme='streamlit')
+    info = ph.series_info()
+    ytd = {x: (ph.returns(x) or {}).get('YTD') if x in info.index else None for x in sc['ticker']}
+    t = pd.DataFrame({'Logo': sc['ticker'].map(lambda x: names[x][1]), 'Company': sc['Company'], 'Quarter': sc['Quarter'],
+                      'Revenue $B': sc['Revenue $B'], 'Rev. YoY %': sc['Rev. YoY %'], 'Op. margin %': sc['Op. margin %'],
+                      'Margin chg. (pp)': sc['Margin chg. (pp)'], 'EPS (TTM) $': sc['EPS (TTM) $'],
+                      'FCF 4Q $B': sc['FCF 4Q $B'], 'Mkt cap $B': sc['Mkt cap $B'], 'P/E (TTM)': sc['P/E (TTM)'],
+                      'P/S (TTM)': sc['P/S (TTM)'], 'Stock YTD %': pd.to_numeric(sc['ticker'].map(ytd), errors='coerce'),
+                      'Filings': sc['ticker'].map(lambda x: names[x][2])}).sort_values('Revenue $B', ascending=False)
+    fmts = {'Revenue $B': '{:,.1f}', 'Rev. YoY %': '{:+.1f}', 'Op. margin %': '{:.1f}', 'Margin chg. (pp)': '{:+.1f}',
+            'EPS (TTM) $': '{:,.2f}', 'FCF 4Q $B': '{:,.1f}', 'Mkt cap $B': '{:,.0f}', 'P/E (TTM)': '{:.1f}',
+            'P/S (TTM)': '{:.1f}', 'Stock YTD %': '{:+.1f}'}
+    styled = ph.shade(t.style.format(fmts, na_rep='–'),
+                      {'Rev. YoY %': 'up', 'Margin chg. (pp)': 'up', 'Stock YTD %': 'up'})
+    st.dataframe(styled, hide_index=True, width='stretch', height=ph.table_height(len(t)),
+                 column_config={'Logo': st.column_config.ImageColumn('', width='small'),
+                                'Filings': st.column_config.LinkColumn('Filings', display_text='SEC ↗', width='small'),
+                                'Margin chg. (pp)': st.column_config.Column('Margin chg.', help='Operating margin vs a year earlier, pp'),
+                                'P/E (TTM)': st.column_config.Column('P/E', help='Latest price / EPS over the last 4 reported quarters '
+                                                                     '(blank when earnings are negative)'),
+                                'P/S (TTM)': st.column_config.Column('P/S', help='Market cap / revenue over the last 4 quarters'),
+                                'Mkt cap $B': st.column_config.Column('Mkt cap $B', help='Latest price x diluted shares')})
+    st.caption('EPS and P/E are GAAP, as filed: one-off gains (e.g. on investment stakes) or charges can swing them, so a low '
+               'P/E may reflect a one-time gain; check the quarters on the Companies page. '
+               'Shading: blue = faster growth / wider margins / stock gains, orange = the reverse (darker = bigger). '
+               'Calendar quarters: a fiscal quarter counts in the calendar quarter holding most of it.')
+
+
+def productivity_eras():
+    st.markdown('#### Productivity growth by era')
+    st.caption('Average annual growth of output per hour (BLS, nonfarm business) and of utilization-adjusted TFP '
+               '(SF Fed, Fernald) in each era. The 1996-2004 IT boom is the benchmark for what a general-purpose '
+               'technology can do; Brynjolfsson, Rock & Syverson\'s "J-curve" says gains from AI may show up only after '
+               'years of investment in it.')
+    t = eh.productivity_eras(ph.load_data())
+    if t.empty:
+        return
+    lp = ph.get('OPHNFB').set_index('date')['value']
+    left, right = st.columns([3, 2], vertical_alignment='center')
+    with left:
+        long = t.melt(id_vars='Era', var_name='Measure', value_name='Growth')
+        fig = px.bar(long, x='Era', y='Growth', color='Measure', barmode='group', color_discrete_sequence=ph.PALETTE,
+                     text=long['Growth'].map(lambda v: f'{v:.1f}'))
+        fig.update_traces(textposition='outside', cliponaxis=False)
+        fig.update_layout(height=380, yaxis_title='% per year', xaxis_title=None, legend_title=None,
+                          legend=dict(orientation='h', yanchor='top', y=-0.15, x=0), margin=dict(t=20, b=10, l=10, r=10))
+        st.plotly_chart(fig, width='stretch', theme='streamlit')
+    with right:
+        st.dataframe(t.style.format({'Labor productivity %': '{:.2f}', 'TFP (util.-adj.) %': '{:.2f}'}, na_rep='–'),
+                     hide_index=True, width='stretch', height=ph.table_height(len(t)))
+        if len(lp) > 1:
+            st.caption(f"Latest data: {pd.Period(lp.index[-1], 'Q')}. The current era is still short, so it moves a lot.")
+
+
 CUSTOM = {'recession_risk': recession_risk, 'inflation_nowcast': inflation_nowcast, 'fed_watch': fed_watch, 'yield_curve': yield_curve, 'sectors': sectors, 'stocks': stocks,
           'market_moves': market_moves, 'beveridge': beveridge, 'vu_phillips': vu_phillips, 'quits_wages': quits_wages,
           'gdp_mix': gdp_mix, 'jobs_mix': jobs_mix, 'state_map': state_map, 'metro_homes': metro_homes,
-          'global_snapshot': global_snapshot}
+          'global_snapshot': global_snapshot, 'hyperscaler_capex': hyperscaler_capex,
+          'big_tech': lambda: company_panel('big_tech'), 'ecommerce_companies': lambda: company_panel('ecommerce_companies'),
+          'productivity_eras': productivity_eras}
 
 #series behind each custom panel, for its source line (stocks gets its own inside the panel)
 _info = ph.series_info()
@@ -483,6 +645,8 @@ CUSTOM_SERIES = {
     'jobs_mix': [i for g in MIX_GROUPS.values() for i in g[1]],
     'state_map': _cat('Regional - State Unemployment') + _cat('Regional - State Payrolls') + _cat('Regional - State Home Prices'),
     'metro_homes': ['ZHVI_United_States'], 'global_snapshot': [v for c in COUNTRIES.values() for v in c.values() if v and v != 'USD'],
+    'hyperscaler_capex': ['CO_HYPERSCALERS_CAPEX', 'GDP'], 'big_tech': ['CO_AMZN_REVENUE'],
+    'ecommerce_companies': ['CO_AMZN_REVENUE'], 'productivity_eras': ['OPHNFB', 'TFP_UTIL'],
 }
 
 # --- render the section --------------------------------------------------------------------------
@@ -491,7 +655,8 @@ CUSTOM_TITLES = {'fed_watch': 'Fed watch', 'yield_curve': 'Yield curve', 'sector
                  'recession_risk': 'Recession probability', 'inflation_nowcast': 'Inflation nowcast', 'market_moves': 'Market moves',
                  'beveridge': 'Beveridge curve', 'vu_phillips': 'Phillips curve', 'quits_wages': 'Quits and wages',
                  'gdp_mix': 'GDP by industry', 'jobs_mix': 'Jobs by sector', 'state_map': 'State map', 'metro_homes': 'Metro home prices',
-                 'global_snapshot': 'Global snapshot'}
+                 'global_snapshot': 'Global snapshot', 'hyperscaler_capex': 'Hyperscaler capex', 'big_tech': 'Big Tech scorecard',
+                 'ecommerce_companies': 'E-commerce scorecard', 'productivity_eras': 'Productivity by era'}
 title_of = lambda item: (f"Revisions ({item.split(':')[1]})" if item.startswith('revisions:') else CUSTOM_TITLES.get(item, item)) \
     if isinstance(item, str) else item[0]
 if len(DEEP_DIVE[section]) >= 5:

@@ -6,7 +6,8 @@ Home tile:        (series_id, transform, title, number format, good direction[, 
 Deep Dive panel:  (title, caption, [(series_id, transform, short name), ...], number format, y-axis title, extras)
                   or the name of a custom panel drawn in deep_dive.py ('fed_watch', 'yield_curve', 'sectors', 'stocks',
                   'recession_risk', 'inflation_nowcast', 'revisions:<series_id>', 'beveridge', 'vu_phillips',
-                  'quits_wages', 'market_moves', 'gdp_mix', 'jobs_mix', 'state_map', 'metro_homes', 'global_snapshot')
+                  'quits_wages', 'market_moves', 'gdp_mix', 'jobs_mix', 'state_map', 'metro_homes', 'global_snapshot',
+                  'hyperscaler_capex', 'big_tech', 'ecommerce_companies', 'productivity_eras')
 extras: kind='line' | 'bar' | 'bar_first' | 'stack', ref={name: y}, table='headline' | 'returns'.
 Chart rule: changes over a quarter or less (MoM, QoQ, monthly job gains) are bars; YoY and levels are lines.
 """
@@ -185,6 +186,66 @@ DEEP_DIVE = {
         ('Inventories', 'Inventory-to-sales ratio for wholesalers; rising ratios can signal slowing demand.',
          [('WHLSLRIRSA', 'levels', 'Wholesale inventories / sales')], '{:.2f}', 'Ratio', {}),
     ],
+    'Tech & AI': [
+        'hyperscaler_capex',
+        'big_tech',
+        ('Tech investment and GDP growth', 'How many percentage points of real GDP growth (annual rate) came from '
+         'business investment in information processing equipment (computers, servers, chips, networking) and in '
+         'software, the national-accounts footprint of the AI build-out. Much of the hardware is imported, so part '
+         'of the boost is offset in net exports.',
+         [('Y034RY2Q224SBEA', 'levels', 'Information processing equipment'), ('B985RY2Q224SBEA', 'levels', 'Software')],
+         '{:+.2f}', 'pp of GDP growth', dict(kind='bar')),
+        ('Tech investment', 'Real business investment, % change from a year earlier.',
+         [('Y034RX1Q020SBEA', 'yoy', 'Info. processing equipment'), ('B985RX1Q020SBEA', 'yoy', 'Software'),
+          ('A679RX1Q020SBEA', 'yoy', 'Both')], PCT, 'YoY %', {}),
+        ('Chips and hardware', 'Output of semiconductors and electronic components (Fed industrial production) and new '
+         'orders for computers and electronic products (Census), % YoY.',
+         [('IPG3344S', 'yoy', 'Semiconductor output'), ('A34SNO', 'yoy', 'Computer & electronics orders')], PCT, 'YoY %', {}),
+        ('Prices of compute and power', 'Producer prices for cloud hosting and data processing, and for chips; consumer '
+         'electricity prices, which data-center demand is starting to push on in some regions. % YoY.',
+         [('PCU518210518210', 'yoy', 'Cloud & data hosting (PPI)'), ('PCU334413334413', 'yoy', 'Semiconductors (PPI)'),
+          ('CUSR0000SEHF01', 'yoy', 'Electricity (CPI)')], PCT, 'YoY %', {}),
+        ('Job postings in AI-exposed fields', 'Indeed job postings, index Feb 2020 = 100. Software, data and IT work '
+         'is the most exposed to generative AI (Eloundou et al. 2023); Brynjolfsson, Chandar & Chen (2025) find '
+         'employment falling for young workers in exposed jobs. Nursing is a low-exposure comparison.',
+         [('IHLIDXUS', 'levels', 'All postings'), ('IHLIDXUSTPSOFTDEVE', 'levels', 'Software development'),
+          ('IHLIDXUSTPMATH', 'levels', 'Data & math'), ('IHLIDXUSTPITOPHE', 'levels', 'IT operations'),
+          ('IHLIDXUSTPCUSTSERV', 'levels', 'Customer service'), ('IHLIDXUSTPNURS', 'levels', 'Nursing')],
+         '{:.1f}', 'Index (Feb 2020 = 100)', dict(ref={'Feb 2020': 100})),
+        ('Tech jobs', 'Payroll jobs, % change from a year earlier.',
+         [('CES5051800001', 'yoy', 'Data centers, hosting & processing'), ('CES6054150001', 'yoy', 'Computer systems design'),
+          ('USINFO', 'yoy', 'Information sector')], PCT, 'YoY %', {}),
+        ('Big Tech valuations', 'P/E ratio: share price at each quarter end (latest close for the current quarter) over '
+         'diluted EPS for the last four reported quarters, from SEC filings and Yahoo prices (split-adjusted).',
+         [('CO_NVDA_PE_TTM', 'levels', 'NVIDIA'), ('CO_MSFT_PE_TTM', 'levels', 'Microsoft'), ('CO_AAPL_PE_TTM', 'levels', 'Apple'),
+          ('CO_GOOGL_PE_TTM', 'levels', 'Alphabet'), ('CO_AMZN_PE_TTM', 'levels', 'Amazon'), ('CO_META_PE_TTM', 'levels', 'Meta')],
+         '{:.1f}x', 'P/E (x)', {}),
+        ('Big Tech stocks', 'Indexed to 100 at the start of the selected period.',
+         [('NVDA', 'index', 'NVIDIA'), ('MSFT', 'index', 'Microsoft'), ('AAPL', 'index', 'Apple'), ('GOOGL', 'index', 'Alphabet'),
+          ('AMZN', 'index', 'Amazon'), ('META', 'index', 'Meta'), ('AVGO', 'index', 'Broadcom'), ('SMH', 'index', 'Chip stocks (SMH)')],
+         '{:.1f}', 'Index (start = 100)', dict(table='returns')),
+    ],
+    'E-commerce': [
+        ('Online share of retail', 'E-commerce as a share of retail sales (Census, quarterly, seasonally adjusted). '
+         'Goolsbee & Klenow (2018) find online prices rise more slowly than official inflation suggests.',
+         [('ECOMPCTSA', 'levels', 'E-commerce share')], '{:.1f}%', '% of retail sales', {}),
+        'ecommerce_companies',
+        ('Online vs total retail sales', 'Monthly retail sales, % change from a year earlier: nonstore retailers '
+         '(mostly online) vs all retail excluding food services.',
+         [('RSNSR', 'yoy', 'Nonstore retailers'), ('MRTSSM4541USS', 'yoy', 'Electronic shopping & mail order'),
+          ('RSXFS', 'yoy', 'All retail')], PCT, 'YoY %', {}),
+        ('Delivery and warehousing costs', 'Producer prices for couriers & express delivery and for warehousing, % YoY: '
+         'the cost of getting orders to the door.',
+         [('PCU492110492110', 'yoy', 'Couriers & express delivery'), ('PCU493110493110', 'yoy', 'Warehousing & storage')],
+         PCT, 'YoY %', {}),
+        ('Warehouse and delivery jobs', 'Payroll jobs, thousands. Both roughly doubled with online shopping.',
+         [('CES4349300001', 'levels', 'Warehousing & storage'), ('CES4349200001', 'levels', 'Couriers & messengers')],
+         '{:,.0f}K', 'Thousands', {}),
+        ('E-commerce and marketplace stocks', 'Indexed to 100 at the start of the selected period.',
+         [('AMZN', 'index', 'Amazon'), ('SHOP', 'index', 'Shopify'), ('MELI', 'index', 'MercadoLibre'), ('EBAY', 'index', 'eBay'),
+          ('ETSY', 'index', 'Etsy'), ('W', 'index', 'Wayfair'), ('CHWY', 'index', 'Chewy'), ('DASH', 'index', 'DoorDash')],
+         '{:.1f}', 'Index (start = 100)', dict(table='returns')),
+    ],
     'Rates & Credit': [
         'fed_watch',
         'yield_curve',
@@ -234,6 +295,19 @@ DEEP_DIVE = {
     ],
     'Regional': [
         'state_map',
+        ('⭐ Maryland & DC: unemployment', 'Your home turf vs the nation (BLS, seasonally adjusted). DC\'s rate runs high '
+         'partly because it is all city; the Washington metro area is lower.',
+         [('UNRATE', 'levels', 'United States'), ('MDUR', 'levels', 'Maryland'), ('DCUR', 'levels', 'District of Columbia')],
+         PCT, '%', {}),
+        ('⭐ Maryland & DC: jobs', 'Nonfarm payrolls, % change from a year earlier. Federal jobs are a big share of both, '
+         'so federal hiring and cuts show up here first.',
+         [('PAYEMS', 'yoy', 'United States'), ('MDNA', 'yoy', 'Maryland'), ('DCNA', 'yoy', 'District of Columbia')],
+         PCT, 'YoY %', {}),
+        ('⭐ Maryland & DC: home prices', 'Home price growth, % YoY: FHFA state indexes (quarterly) and Zillow\'s '
+         'Washington and Baltimore metro values (monthly), vs the U.S. (Zillow).',
+         [('ZHVI_United_States', 'yoy', 'United States (Zillow)'), ('ZHVI_Washington_DC', 'yoy', 'Washington metro'),
+          ('ZHVI_Baltimore_MD', 'yoy', 'Baltimore metro'), ('MDSTHPI', 'yoy', 'Maryland (FHFA)'),
+          ('DCSTHPI', 'yoy', 'DC (FHFA)')], PCT, 'YoY %', {}),
         ('Unemployment in the largest states', 'The six most populous states vs the U.S. rate (BLS, seasonally adjusted).',
          [('UNRATE', 'levels', 'United States'), ('CAUR', 'levels', 'California'), ('TXUR', 'levels', 'Texas'),
           ('FLUR', 'levels', 'Florida'), ('NYUR', 'levels', 'New York'), ('PAUR', 'levels', 'Pennsylvania'),
@@ -282,7 +356,49 @@ DEEP_DIVE = {
         'gdp_mix',
         'jobs_mix',
     ],
+    'Long Run': [
+        ('The neutral rate of interest (r*)', 'r* is the real interest rate that neither speeds up nor slows the economy. '
+         'Holston-Laubach-Williams estimate it from GDP, inflation and rates (NY Fed, quarterly); the FOMC\'s own read is '
+         'its longer-run funds rate minus 2% inflation (SEP median, since 2012). The 10-year TIPS yield is a market cousin. '
+         'Real fed funds above r* = restrictive policy.',
+         [('HLW_RSTAR_US', 'levels', 'HLW r* (NY Fed)'), ('FED_LR_REAL', 'levels', 'FOMC longer-run real rate'),
+          ('DFII10', 'levels', '10-year TIPS yield')], '{:.2f}%', '%', {}),
+        ('r* around the world', 'Holston-Laubach-Williams estimates for the U.S., Canada and the euro area.',
+         [('HLW_RSTAR_US', 'levels', '🇺🇸 United States'), ('HLW_RSTAR_CA', 'levels', '🇨🇦 Canada'),
+          ('HLW_RSTAR_EA', 'levels', '🇪🇺 Euro area')], '{:.2f}%', '%', {}),
+        ('Unemployment vs its natural rate (u*)', 'u* is the unemployment rate consistent with stable inflation. CBO\'s '
+         'estimate (noncyclical rate) and the FOMC\'s longer-run median, vs the actual rate.',
+         [('UNRATE', 'levels', 'Unemployment rate'), ('NROU', 'levels', 'CBO u*'), ('UNRATEMDLR', 'levels', 'FOMC longer run')],
+         PCT, '%', {}),
+        ('Output gap', 'How far real GDP is above (+) or below (-) its potential, % of potential: CBO\'s potential GDP and '
+         'the Holston-Laubach-Williams estimate.',
+         [('OUTPUT_GAP_CBO', 'levels', 'vs CBO potential'), ('HLW_GAP_US', 'levels', 'HLW estimate')], '{:+.1f}%', '% of potential', {}),
+        ('Trend growth', 'The economy\'s sustainable growth rate: HLW\'s trend growth, CBO potential GDP growth (YoY) and '
+         'the FOMC\'s longer-run GDP growth median.',
+         [('HLW_G_US', 'levels', 'HLW trend growth'), ('GDPPOT', 'yoy', 'CBO potential growth'),
+          ('GDPC1MDLR', 'levels', 'FOMC longer run')], PCT, '%', {}),
+        'productivity_eras',
+        ('Productivity growth', 'Output per hour in the nonfarm business sector (BLS), % YoY, and the SF Fed\'s '
+         'utilization-adjusted total factor productivity (Fernald), 4-quarter average at an annual rate. TFP strips out '
+         'capital deepening and how hard firms run their workers and machines, so it is the closest to "ideas".',
+         [('OPHNFB', 'yoy', 'Labor productivity (YoY)'), ('TFP_UTIL_4Q', 'levels', 'TFP, utilization-adjusted (4q avg)')],
+         PCT, '%', {}),
+        ("Labor's share of income", 'Share of nonfarm business income paid to workers (BLS, index 2017 = 100). Its long '
+         'decline is often tied to "superstar" firms (Autor et al.) and cheaper capital (Karabarbounis & Neiman).',
+         [('PRS85006173', 'levels', 'Labor share')], '{:.1f}', 'Index (2017 = 100)', {}),
+        ('Pay and productivity', 'Output per hour vs real hourly compensation (nonfarm business, BLS), both indexed to '
+         '100 at the start of the selected period. A widening gap = workers getting a smaller share of the gains.',
+         [('OPHNFB', 'index', 'Productivity'), ('COMPRNFB', 'index', 'Real hourly pay')], '{:.1f}', 'Index (start = 100)', {}),
+        ('Unit labor costs', 'Labor cost per unit of output, % YoY: wage growth net of productivity, the part of pay '
+         'that pressures prices.',
+         [('ULCNFB', 'yoy', 'Unit labor costs')], PCT, 'YoY %', {}),
+    ],
 }
+
+#Deep Dive tab order
+_ORDER = ['Growth', 'Labor', 'Inflation', 'Consumer', 'Business', 'Tech & AI', 'E-commerce', 'Rates & Credit', 'Markets',
+          'Housing', 'Regional', 'Global', 'Economy Mix', 'Long Run']
+DEEP_DIVE = {k: DEEP_DIVE[k] for k in _ORDER}
 
 
 #Economy Mix: sectors grouped the same way for GDP (BEA value added by industry) and jobs (BLS payroll
@@ -321,5 +437,33 @@ COUNTRIES = {
 }
 
 #icons shown on the Deep Dive section tabs
-SECTION_ICONS = {'Growth': '🏭', 'Labor': '👷', 'Inflation': '💲', 'Consumer': '🛒', 'Business': '⚙️', 'Rates & Credit': '🏦',
-                 'Markets': '💹', 'Housing': '🏠', 'Regional': '🗺️', 'Global': '🌍', 'Economy Mix': '🧩'}
+SECTION_ICONS = {'Growth': '🏭', 'Labor': '👷', 'Inflation': '💲', 'Consumer': '🛒', 'Business': '⚙️', 'Tech & AI': '🤖',
+                 'E-commerce': '📦', 'Rates & Credit': '🏦', 'Markets': '💹', 'Housing': '🏠', 'Regional': '🗺️', 'Global': '🌍',
+                 'Economy Mix': '🧩', 'Long Run': '🧭'}
+
+#highlighted on the map and in the state table (where the dashboard's owner lives)
+HOME_STATES = ['MD', 'DC']
+HOME_METROS = ['Washington, DC', 'Baltimore, MD']
+
+#what each Economy Mix sector covers (examples), shown under the jobs chart
+SECTOR_NOTES = {
+    'Manufacturing': 'Factories: cars and aircraft, chips and computers, chemicals and drugs, food and beverages, machinery.',
+    'Construction, mining & utilities': 'Homebuilders and contractors; oil, gas and mining; electric, gas and water utilities. '
+                                        '(Farms, forestry and fishing count here in the GDP chart.)',
+    'Trade & transportation': 'Wholesalers; stores and online retailers (Amazon\'s retail side); trucking, airlines, rail, '
+                              'warehouses and couriers. (Payrolls also put utilities here.)',
+    'Information': 'Software publishers, data centers and cloud hosting, internet platforms, telecom, movies, TV, music and news.',
+    'Finance & real estate': 'Banks, insurers, asset managers, real estate agents, landlords and rental/leasing. In GDP it '
+                             'includes the rent homeowners "pay themselves", so its GDP share far exceeds its jobs share.',
+    'Professional & business services': 'Lawyers, accountants, consultants, engineers, computer systems design, advertising, '
+                                        'corporate headquarters, plus staffing agencies, call centers, security and cleaning.',
+    'Education & health': 'Private schools and universities, hospitals, doctors\' and dentists\' offices, nursing homes, '
+                          'home health and child care. (Public schools are in government.)',
+    'Leisure & other services': 'Restaurants and bars, hotels, arts, sports, amusement and gyms; plus repair shops, salons, '
+                                'laundries, and religious and civic groups.',
+    'Government': 'Federal, state and local: public school teachers, police and fire, public hospitals and the Postal Service. '
+                  '(Payrolls exclude the uniformed military; the GDP measure includes it.)',
+}
+
+#company panels: which group from companies.csv each one shows
+COMPANY_PANELS = {'big_tech': 'Big Tech', 'ecommerce_companies': 'E-commerce'}

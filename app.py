@@ -19,6 +19,7 @@ pages = [
     st.Page('app_pages/home.py', title='Home', icon='🏠', default=True),
     st.Page('app_pages/deep_dive.py', title='Deep Dive', icon='🔎'),
     st.Page('app_pages/explorer.py', title='Explorer', icon='🧪'),
+    st.Page('app_pages/companies_page.py', title='Companies', icon='🏢'),
     st.Page('app_pages/research_page.py', title='Research', icon='📚'),
 ]
 st.navigation(pages, position='top').run()

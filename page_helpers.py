@@ -13,6 +13,7 @@ import fed_watch as fw
 import research as rs
 import revisions as rv
 import sources as src
+import companies as co
 import nowcasts as nc
 import econ_helpers as eh
 
@@ -170,13 +171,47 @@ def _seen_files():
     return {'stamp': None}  # shared by every session of the running app
 
 
+@st.cache_data
+def load_financials():
+    """Standardized company financials from SEC filings (companies.py) and the company list."""
+    return co.load(), co.load_companies()
+
+
+def logo(domain):
+    """Small company logo (the site's icon, via Google's favicon service) for st.column_config.ImageColumn."""
+    return co.LOGO_URL.format(domain=domain)
+
+
+GOOD, BAD = '51,140,237', '231,102,36'  # blue / orange, as rgb for translucent cell tints
+
+
+def tint(v, scale, good='up'):
+    """Light background for a table cell: blue when the number is good news, orange when bad, stronger the
+    bigger it is relative to `scale`. good='up' (higher is better), 'down', or None (no colour)."""
+    if good is None or pd.isna(v) or not scale or v == 0:
+        return ''
+    rgb = GOOD if (v > 0) == (good == 'up') else BAD
+    return f'background-color: rgba({rgb},{0.08 + 0.32 * min(abs(v) / scale, 1):.2f})'
+
+
+def shade(styler, rules):
+    """Tint columns of a Styler: rules = {column: 'up' | 'down'}. Scale = the column's 90th percentile of |value|."""
+    data = styler.data
+    for col, good in rules.items():
+        if col in data:
+            scale = data[col].abs().quantile(0.9)
+            styler = styler.map(lambda v, s=scale, g=good: tint(v, s, g), subset=[col])
+    return styler
+
+
 def reload_if_refreshed():
     """The scheduled refresh replaces the data files while the app runs. When their timestamps change,
     drop every cached copy so all pages read the new data (called once per page view, from app.py)."""
     stamp = tuple(f.stat().st_mtime if f.exists() else 0 for f in [eh.DATA_FILE, eh.RELEASES_FILE, ai.SUMMARY_FILE,
                                                                 rs.RESEARCH_FILE, rs.PICKS_FILE,
                                                                 fw.FED_FILE, fw.CALENDAR_FILE, rv.REVISIONS_FILE,
-                                                                nc.NOWCAST_FILE, nc.RECESSION_FILE, src.SOURCES_FILE])
+                                                                nc.NOWCAST_FILE, nc.RECESSION_FILE, src.SOURCES_FILE,
+                                                                co.FIN_FILE])
     seen = _seen_files()
     if seen['stamp'] not in (None, stamp):
         st.cache_data.clear()
@@ -479,4 +514,4 @@ def panel(title, caption, series, f, start, end, y_title='', kind='line', ref=No
                                         '10y Pctile': st.column_config.ProgressColumn(
                                             '10y %ile', min_value=0, max_value=100, format='%.0f', color='#8a8f98',
                                             help='Where the latest reading ranks vs the last 10 years (100 = highest)')})
-    source_caption([sid for sid, *_ in series])
+    source_caption([sid for sid, *_ in series], panel=title)

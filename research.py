@@ -8,6 +8,8 @@ Sources (each pulled on its own, so one being down doesn't stop the others):
   PIIE           policy briefs, working papers, Realtime Economics (research page; no RSS)
   NBER           new working papers via Crossref (NBER blocks scripts; Crossref has titles + authors, no abstracts)
   AEA journals   AER, AER: Insights, JEP, AEJs via Crossref (with abstracts)
+  arXiv          economics / finance / computers-and-society preprints on AI, platforms, e-commerce and
+                 productivity (arXiv API; the newest work on these topics often appears here first)
 
 Then Claude reads each new item once:
   tag_items()     Sonnet 5.5: relevant to the dashboard's audience? importance 1-3, a 2-sentence plain-English
@@ -80,6 +82,27 @@ def from_crossref(source, path, kind, rows=60, date_field='published'):
     return pd.DataFrame(out, columns=COLS)
 
 
+ARXIV_URL = 'https://export.arxiv.org/api/query'
+#economics, finance and computers & society, filtered to the topics the Tech & AI and E-commerce sections cover
+ARXIV_QUERY = ('(cat:econ.GN OR cat:econ.EM OR cat:econ.TH OR cat:q-fin.GN OR cat:cs.CY) AND '
+               '(abs:"artificial intelligence" OR abs:"generative AI" OR abs:"large language model" OR abs:"e-commerce" '
+               'OR abs:marketplace OR abs:"online platform" OR abs:"two-sided" OR abs:automation OR abs:"labor market" '
+               'OR abs:productivity OR abs:"data center")')
+
+
+def from_arxiv(rows=80):
+    import feedparser
+    r = requests.get(ARXIV_URL, headers=UA, timeout=60, params={'search_query': ARXIV_QUERY, 'sortBy': 'submittedDate',
+                                                               'sortOrder': 'descending', 'max_results': rows})
+    r.raise_for_status()
+    feed = feedparser.parse(r.content)
+    out = [{'url': re.sub(r'v\d+$', '', e.link), 'source': 'arXiv',
+            'kind': 'Preprint (' + e.get('arxiv_primary_category', {}).get('term', 'arXiv') + ')',
+            'title': clean(e.title), 'authors': ', '.join(a.get('name', '') for a in e.get('authors', [])[:6]),
+            'date': pd.Timestamp(*e.published_parsed[:6]), 'abstract': clean(e.get('summary', ''))} for e in feed.entries]
+    return pd.DataFrame(out, columns=COLS)
+
+
 def page_meta(url):
     """Title, description and publish date from a page's metadata."""
     t = requests.get(url, headers=UA, timeout=60).text
@@ -122,6 +145,7 @@ def fetch_all(known=()):
                                      r'href="(/(?:publications/(?:policy-briefs|working-papers)|blogs/realtime-economics)/20\d\d/[^"#?]+)"',
                                      'Policy brief / paper', known, base='https://www.piie.com'),
         'NBER': lambda: from_crossref('NBER', 'prefixes/10.3386', 'Working paper', rows=80, date_field='created'),
+        'arXiv': lambda: from_arxiv(),
     }
     for name, issn in [('AER', '0002-8282'), ('AER: Insights', '2640-205X'), ('JEP', '0895-3309'),
                        ('AEJ: Macro', '1945-7707'), ('AEJ: Policy', '1945-7731'), ('AEJ: Applied', '1945-7782')]:
@@ -149,7 +173,11 @@ def fetch_all(known=()):
 # ---- Claude: tag new items, pick the week's best -------------------------------------------------
 
 TAG_SYSTEM = f"""You screen new economics research for a dashboard read by business executives and economists
-(U.S. macro, labor, inflation, consumers, business, rates, credit, markets and housing).
+(U.S. macro, labor, inflation, consumers, business, rates, credit, markets and housing), run by the data lead of an
+e-commerce marketplace. Give extra weight to work on AI and its economic effects (adoption, productivity, jobs,
+investment and data centers), technology firms, online platforms and marketplaces, e-commerce, pricing and
+digital consumers. arXiv preprints are not peer reviewed: count them as relevant when they bring data or careful
+empirical work on these topics, and drop purely technical machine-learning papers with no economic angle.
 
 For each item (title, source, abstract when available):
 - relevant: true if it is economics or finance research/analysis this audience might read; false for
@@ -209,7 +237,8 @@ def tag_items(items, client, batch=25):
 PICKS_SYSTEM = """You pick this week's five most worthwhile reads in new economics research for business executives
 and economists. Prefer new evidence on live questions (inflation, the Fed, the labor market, AI and productivity,
 tariffs and trade, housing, consumers, financial stability), a mix of sources, and work a busy reader would
-regret missing. For each pick write one sentence on why it matters now, from the takeaway given; no new facts."""
+regret missing. The reader runs data at an e-commerce marketplace, so include at least one pick on AI, tech,
+platforms or e-commerce when a good one exists. For each pick write one sentence on why it matters now, from the takeaway given; no new facts."""
 
 
 def weekly_picks(df, client, days=14):

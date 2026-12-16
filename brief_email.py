@@ -35,7 +35,14 @@ KEY_NUMBERS = ['A191RL1Q225SBEA', 'GDPNOW', 'PAYEMS', 'UNRATE', 'CPIAUCSL', 'PCE
 
 
 def config():
-    return tomllib.loads(CONFIG_FILE.read_text()) if CONFIG_FILE.exists() else None
+    """Email settings, or None when the file is missing or malformed (a bad file must never stop the refresh)."""
+    if not CONFIG_FILE.exists():
+        return None
+    try:
+        return tomllib.loads(CONFIG_FILE.read_text())
+    except tomllib.TOMLDecodeError as e:
+        print(f'email settings in {CONFIG_FILE} are not valid TOML ({e}); no email sent', flush=True)
+        return None
 
 
 def key_numbers(df):

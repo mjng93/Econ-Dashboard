@@ -280,15 +280,6 @@ def main():
             ok = False
 
     full_run = not (args.dry_run or args.skip_pull or args.skip_summary or args.skip_research)
-    #morning email: once a day, after a full run that worked, if ~/.config/econ/email.toml is set up
-    if full_run and ok and brief.config() and status.get('email_sent') != date.today().isoformat():
-        try:
-            brief.send(*brief.build())
-            status['email_sent'] = date.today().isoformat()
-            steps['email'] = 'sent'
-        except Exception as e:
-            traceback.print_exc()
-            steps['email'] = f'failed: {e}'[:300]
     #hosted app: upload today's files to S3 (the app checks for new ones every 10 minutes)
     if args.publish and ok and not args.dry_run:
         try:
@@ -298,6 +289,15 @@ def main():
             traceback.print_exc()
             steps['publish'] = f'failed: {e}'[:300]
             ok = False
+    #morning email (after the upload, so an email problem can't hold back the site): once a day, after a full run that worked, if ~/.config/econ/email.toml is set up
+    if full_run and ok and brief.config() and status.get('email_sent') != date.today().isoformat():
+        try:
+            brief.send(*brief.build())
+            status['email_sent'] = date.today().isoformat()
+            steps['email'] = 'sent'
+        except Exception as e:
+            traceback.print_exc()
+            steps['email'] = f'failed: {e}'[:300]
     if full_run:  # only a full run counts as the day's run
         record(status, ok, steps)
     log(f'refresh {"done" if ok else "FAILED"}: {steps}')
